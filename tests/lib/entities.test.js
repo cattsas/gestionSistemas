@@ -131,7 +131,6 @@ describe("buildInclude", () => {
     expect(buildInclude(getEntity("articulo"))).toEqual({ proveedor: true });
     expect(buildInclude(getEntity("equipo"))).toEqual({
       empleadoRef: true,
-      mantenimientoRef: true,
     });
     expect(buildInclude(getEntity("empleado"))).toBeUndefined();
   });

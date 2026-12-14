@@ -66,16 +66,14 @@ model equipo {
   ram           Int
   ip            String?     @db.VarChar(15)
   empleado      Int?
-  mantenimiento Int?
   observaciones String?     @db.VarChar(500)
 
   // SetNull y no Cascade: dar de baja a un empleado no debe borrar sus
   // equipos, solo dejarlos sin asignar.
   empleadoRef      empleado?      @relation(fields: [empleado], references: [id], onDelete: SetNull, map: "equipo_ibfk_1")
-  mantenimientoRef mantenimiento? @relation(fields: [mantenimiento], references: [id], onDelete: SetNull, map: "equipo_ibfk_2")
+  mantenimientos   mantenimiento[]
 
   @@index([empleado], map: "emp")
-  @@index([mantenimiento], map: "mantenimiento")
 }
 
 model lista {
@@ -95,6 +93,7 @@ model lista {
 
 model mantenimiento {
   id            Int      @id @default(autoincrement())
+  equipo        Int
   fecha         DateTime @db.Date
   tarea         String   @db.VarChar(500)
   realizo       Int
@@ -103,8 +102,10 @@ model mantenimiento {
   // Restrict: borrar un empleado con mantenimientos registrados debe fallar
   // de forma explicita, no borrar el historial.
   responsable empleado @relation(fields: [realizo], references: [id], onDelete: Restrict, map: "mantenimiento_ibfk_1")
-  equipos     equipo[]
+  // Restrict: por el mismo motivo, un equipo con historial no se borra.
+  equipoRef   equipo   @relation(fields: [equipo], references: [id], onDelete: Restrict, map: "mantenimiento_ibfk_2")
 
+  @@index([equipo], map: "equipo")
   @@index([realizo], map: "responsable")
 }
 

@@ -65,23 +65,21 @@ const equipo = {
       zod: z.coerce.number().int().positive().optional().nullable(),
     },
     {
-      name: "mantenimiento",
-      label: "Último mantenimiento",
-      control: "reference",
-      required: false,
-      ref: { entity: "mantenimiento", relation: "mantenimientoRef" },
-      // Al ver un equipo, un boton debajo lleva al detalle completo de ese
-      // mantenimiento (lo mismo que se ve al elegir "Ver" en su propia
-      // tabla), en vez de solo la etiqueta truncada del <select>.
-      viewDetailLink: true,
-      zod: z.coerce.number().int().positive().optional().nullable(),
-    },
-    {
       name: "observaciones",
       label: "Observaciones",
       control: "textarea",
       required: false,
       zod: opcionalTexto(500),
+    },
+  ],
+  // Sale del historial de mantenimientos; lo completa el enricher.
+  computed: [
+    {
+      name: "ultimo_mantenimiento",
+      label: "Último mantenimiento",
+      type: "text",
+      // Al ver un equipo, un boton debajo lleva al detalle completo.
+      detailLink: { entity: "mantenimiento", idKey: "ultimo_mantenimiento_id" },
     },
   ],
   list: ["id", "tipo", "so", "ram", "ip", "empleado"],

@@ -6,8 +6,8 @@ const TABLAS = [
   "entrega",
   "lista",
   "compra",
-  "equipo",
   "mantenimiento",
+  "equipo",
   "articulo",
   "empleado",
   "proveedor",
@@ -40,9 +40,13 @@ export async function sembrarBase() {
   await prisma.articulo.create({
     data: { id: 1, descripcion: "Articulo Test", categoria: "otros", id_proveedor: 1 },
   });
+  await prisma.equipo.create({
+    data: { id: 1, tipo: "PC", ram: 8 },
+  });
   await prisma.mantenimiento.create({
     data: {
       id: 1,
+      equipo: 1,
       fecha: new Date("2026-01-15T00:00:00Z"),
       tarea: "Tarea de prueba",
       realizo: 1,

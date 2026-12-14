@@ -15,7 +15,7 @@ const YA_SEMBRADAS = {
   articulo: 1,
   mantenimiento: 1,
   compra: 1,
-  equipo: 0,
+  equipo: 1,
   lista: 0,
   entrega: 0,
   usuario: 0,

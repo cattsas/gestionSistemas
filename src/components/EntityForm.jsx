@@ -298,27 +298,6 @@ export default function EntityForm({
           );
         }
 
-        if (f.viewDetailLink && soloLectura && field.value && field.value !== SIN_VALOR) {
-          // Al ver, un boton lleva al detalle completo del registro
-          // referenciado en vez de quedarse con su etiqueta truncada. Viaja
-          // con el origen para que el "Volver" de esa pantalla, en vez de ir
-          // a su listado, vuelva aca.
-          const origen = encodeURIComponent(`/dashboard/${entityName}/${initialData.id}`);
-          return (
-            <div className="space-y-2">
-              {select}
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={() => router.push(`/dashboard/${f.ref.entity}/${field.value}?origen=${origen}`)}
-              >
-                Ver detalle
-              </Button>
-            </div>
-          );
-        }
-
         return select;
       }
 
@@ -364,6 +343,23 @@ export default function EntityForm({
             <div key={c.name} className="space-y-2">
               <span className="text-sm font-medium">{c.label}</span>
               <Input value={initialData?.[c.name] ?? ""} readOnly disabled />
+              {soloLectura && c.detailLink && initialData?.[c.detailLink.idKey] && (
+                // Viaja con el origen para que el "Volver" de esa pantalla, en
+                // vez de ir a su listado, vuelva aca.
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => {
+                    const origen = encodeURIComponent(`/dashboard/${entityName}/${initialData.id}`);
+                    router.push(
+                      `/dashboard/${c.detailLink.entity}/${initialData[c.detailLink.idKey]}?origen=${origen}`
+                    );
+                  }}
+                >
+                  Ver detalle
+                </Button>
+              )}
             </div>
           ))}
 

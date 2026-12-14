@@ -92,6 +92,7 @@ const ARTICULOS = [
 const MANTENIMIENTOS = [
   {
     id: 1,
+    equipo: 1,
     fecha: d("2026-03-10"),
     tarea: "Limpieza interna y cambio de pasta termica",
     realizo: 2,
@@ -99,6 +100,7 @@ const MANTENIMIENTOS = [
   },
   {
     id: 2,
+    equipo: 5,
     fecha: d("2026-05-22"),
     tarea: "Actualizacion de sistema operativo y drivers",
     realizo: 2,
@@ -109,11 +111,11 @@ const MANTENIMIENTOS = [
 // Cubre los 4 tipos del enum equipo_tipo. El id 4 queda sin empleado asignado
 // a proposito, para ejercitar la FK opcional en la UI.
 const EQUIPOS = [
-  { id: 1, tipo: "PC", so: "Windows 11", ram: 16, ip: "192.168.1.10", empleado: 1, mantenimiento: 1, observaciones: "Equipo de recepcion." },
-  { id: 2, tipo: "Notebook", so: "Windows 11", ram: 8, ip: "192.168.1.11", empleado: 2, mantenimiento: null, observaciones: null },
-  { id: 3, tipo: "Impresora", so: null, ram: 0, ip: "192.168.1.50", empleado: null, mantenimiento: null, observaciones: "Impresora de red compartida." },
-  { id: 4, tipo: "PC", so: "Ubuntu 22.04", ram: 8, ip: null, empleado: null, mantenimiento: null, observaciones: "Sin asignar, en deposito." },
-  { id: 5, tipo: "Otros", so: null, ram: 0, ip: null, empleado: 4, mantenimiento: 2, observaciones: "Lector de codigo de barras." },
+  { id: 1, tipo: "PC", so: "Windows 11", ram: 16, ip: "192.168.1.10", empleado: 1, observaciones: "Equipo de recepcion." },
+  { id: 2, tipo: "Notebook", so: "Windows 11", ram: 8, ip: "192.168.1.11", empleado: 2, observaciones: null },
+  { id: 3, tipo: "Impresora", so: null, ram: 0, ip: "192.168.1.50", empleado: null, observaciones: "Impresora de red compartida." },
+  { id: 4, tipo: "PC", so: "Ubuntu 22.04", ram: 8, ip: null, empleado: null, observaciones: "Sin asignar, en deposito." },
+  { id: 5, tipo: "Otros", so: null, ram: 0, ip: null, empleado: 4, observaciones: "Lector de codigo de barras." },
 ];
 
 const COMPRAS = [
@@ -158,8 +160,8 @@ async function seedDemo() {
   await up("proveedor", PROVEEDORES);
   await up("empleado", EMPLEADOS);
   await up("articulo", ARTICULOS);
-  await up("mantenimiento", MANTENIMIENTOS);
   await up("equipo", EQUIPOS);
+  await up("mantenimiento", MANTENIMIENTOS);
 
   for (const { lineas, ...compra } of COMPRAS) {
     // precio_total e importe_total se calculan, nunca se hardcodean: el seed

@@ -1,7 +1,7 @@
 /**
  * Payloads validos e invalidos por entidad, para la suite parametrizada.
  * `sembrarBase` deja creados con id 1: proveedor, empleado, articulo,
- * mantenimiento y compra.
+ * equipo, mantenimiento y compra.
  */
 export const CASOS = {
   proveedor: {
@@ -23,13 +23,13 @@ export const CASOS = {
       ram: 8,
       ip: "192.168.0.5",
       empleado: 1,
-      mantenimiento: 1,
       observaciones: "",
     },
     invalido: { tipo: "Tostadora", ram: "mucha", ip: "999.999.999.999" },
   },
   mantenimiento: {
     valido: {
+      equipo: 1,
       fecha: "2026-05-10",
       tarea: "Limpieza de gabinete",
       realizo: 1,

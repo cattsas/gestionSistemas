@@ -10,6 +10,14 @@ const mantenimiento = {
   },
   fields: [
     {
+      name: "equipo",
+      label: "Equipo",
+      control: "reference",
+      required: true,
+      ref: { entity: "equipo", relation: "equipoRef" },
+      zod: z.coerce.number().int().positive("Seleccione un equipo"),
+    },
+    {
       name: "fecha",
       label: "Fecha",
       control: "date",
@@ -39,7 +47,7 @@ const mantenimiento = {
       zod: z.string().trim().max(500, "Máximo 500 caracteres"),
     },
   ],
-  list: ["id", "fecha", "tarea", "realizo"],
+  list: ["id", "equipo", "fecha", "tarea", "realizo"],
 };
 
 export default mantenimiento;
