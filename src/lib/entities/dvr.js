@@ -8,11 +8,25 @@ const dvr = {
   displayField: (row) => `#${row.id} · ${row.ip}`,
   fields: [
     {
+      name: "descripcion",
+      label: "Descripción",
+      control: "text",
+      required: true,
+      zod: z.string().trim().min(1, "Ingrese la descripción").max(30, "Máximo 30 caracteres"),
+    },
+    {
       name: "ip",
       label: "IP",
       control: "text",
       required: true,
       zod: ipv4(true),
+    },
+    {
+      name: "user",
+      label: "Usuario",
+      control: "text",
+      required: true,
+      zod: z.string().trim().min(1, "Ingrese el usuario").max(20, "Máximo 20 caracteres"),
     },
     {
       // control "text" y no "password": esa clave se guarda tal cual (hay que
@@ -41,7 +55,7 @@ const dvr = {
     },
   ],
   // La contraseña no se lista: se ve en el detalle.
-  list: ["id", "ip", "red24", "patron"],
+  list: ["id", "descripcion", "ip", "user", "red24", "patron"],
 };
 
 export default dvr;

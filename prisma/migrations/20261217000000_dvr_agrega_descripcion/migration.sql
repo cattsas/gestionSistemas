@@ -1,0 +1,1 @@
+ALTER TABLE `dvr` ADD COLUMN `descripcion` VARCHAR(30) NULL;

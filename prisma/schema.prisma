@@ -123,11 +123,13 @@ model proveedor {
 // plano a proposito: hay que poder leerlas de vuelta. No son contrasenas de
 // usuarios del sistema, esas siguen hasheadas.
 model dvr {
-  id     Int     @id @default(autoincrement())
-  ip     String  @db.VarChar(15)
-  pass   String  @db.VarChar(30)
-  red24  Boolean
-  patron String? @db.VarChar(1)
+  id          Int     @id @default(autoincrement())
+  descripcion String  @db.VarChar(30)
+  ip          String  @db.VarChar(15)
+  user        String  @db.VarChar(20)
+  pass        String  @db.VarChar(30)
+  red24       Boolean
+  patron      String? @db.VarChar(1)
 }
 
 model licencias {

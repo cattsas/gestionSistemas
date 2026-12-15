@@ -38,7 +38,7 @@ export const CASOS = {
     invalido: { fecha: "no es fecha", tarea: "x", realizo: 0, observaciones: "" },
   },
   dvr: {
-    valido: { ip: "192.168.1.20", pass: "dvr-clave", red24: true, patron: "" },
+    valido: { descripcion: "DVR deposito", ip: "192.168.1.20", user: "admin", pass: "dvr-clave", red24: true, patron: "" },
     invalido: { ip: "999.1.1.1", pass: "", red24: "tal vez", patron: "ab" },
   },
   licencias: {
