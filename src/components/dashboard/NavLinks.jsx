@@ -11,8 +11,10 @@ import {
   HandIcon,
   IdCardIcon,
   ListBulletIcon,
+  LockClosedIcon,
   PersonIcon,
   ReaderIcon,
+  VideoIcon,
 } from "@radix-ui/react-icons";
 
 import { listEntities } from "@/lib/entities";
@@ -27,6 +29,8 @@ const ICONOS = {
   proveedor: PersonIcon,
   empleado: IdCardIcon,
   mantenimiento: GearIcon,
+  dvr: VideoIcon,
+  licencias: LockClosedIcon,
   usuario: ReaderIcon,
 };
 

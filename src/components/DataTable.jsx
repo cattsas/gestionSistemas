@@ -67,6 +67,8 @@ function formatear(valor, tipo) {
       const [a, m, d] = String(valor).split("-");
       return d ? `${d}/${m}/${a}` : String(valor);
     }
+    case "boolean":
+      return valor === true || valor === "true" ? "Sí" : "No";
     case "float":
       return moneda.format(Number(valor));
     default:

@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { collection, item } from "@/lib/api/crudRoute";
+import { getEntity } from "@/lib/entities";
 import { limpiarBase, sembrarBase } from "../setup/db";
 import { CASOS, ENTIDADES, ctx, req } from "../fixtures";
 
@@ -19,6 +20,8 @@ const YA_SEMBRADAS = {
   lista: 0,
   entrega: 0,
   usuario: 0,
+  dvr: 0,
+  licencias: 0,
 };
 
 describe.each(ENTIDADES)("CRUD de %s", (nombre) => {
@@ -43,11 +46,16 @@ describe.each(ENTIDADES)("CRUD de %s", (nombre) => {
     expect(body.data.id).toBeTypeOf("number");
   });
 
-  it("nunca devuelve el campo de contrasena", async () => {
-    const res = await POST(req("POST", valido));
-    const body = await res.json();
-    expect(JSON.stringify(body)).not.toContain("pass");
-  });
+  // Solo aplica a las contrasenas hasheadas (usuario). La clave de un DVR se
+  // guarda en claro y se muestra a proposito: hay que poder leerla.
+  it.runIf(getEntity(nombre).fields.some((f) => f.control === "password"))(
+    "nunca devuelve el campo de contrasena",
+    async () => {
+      const res = await POST(req("POST", valido));
+      const body = await res.json();
+      expect(JSON.stringify(body)).not.toContain("pass");
+    }
+  );
 
   it("rechaza datos invalidos con 422 y detalle por campo", async () => {
     const res = await POST(req("POST", invalido));

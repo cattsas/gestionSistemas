@@ -1,17 +1,7 @@
 import { z } from "zod";
+import { ipv4, opcionalTexto } from "./zodUtils";
 
 export const TIPOS_EQUIPO = ["PC", "Impresora", "Notebook", "Otros"];
-
-// Un string vacio o el centinela de "sin asignar" tienen que llegar como null,
-// no como 0 ni como "".
-const opcionalTexto = (max) =>
-  z
-    .string()
-    .trim()
-    .max(max, `Máximo ${max} caracteres`)
-    .optional()
-    .nullable()
-    .transform((v) => (v === "" ? null : v));
 
 const equipo = {
   name: "equipo",
@@ -46,15 +36,7 @@ const equipo = {
       label: "IP",
       control: "text",
       required: false,
-      zod: z
-        .string()
-        .trim()
-        .optional()
-        .nullable()
-        .transform((v) => (v === "" ? null : v))
-        .refine((v) => v === null || v === undefined || z.string().ip({ version: "v4" }).safeParse(v).success, {
-          message: "IP inválida (ej: 192.168.1.10)",
-        }),
+      zod: ipv4(false),
     },
     {
       name: "empleado",

@@ -10,9 +10,11 @@
  */
 import articulo from "./articulo";
 import compra from "./compra";
+import dvr from "./dvr";
 import empleado from "./empleado";
 import entrega from "./entrega";
 import equipo from "./equipo";
+import licencias from "./licencias";
 import lista from "./lista";
 import mantenimiento from "./mantenimiento";
 import proveedor from "./proveedor";
@@ -21,9 +23,11 @@ import usuario from "./usuario";
 const REGISTRY = {
   articulo,
   compra,
+  dvr,
   empleado,
   entrega,
   equipo,
+  licencias,
   lista,
   mantenimiento,
   proveedor,
@@ -44,7 +48,7 @@ export function requireEntity(name) {
 
 /** Todos los descriptores, en el orden en que conviene mostrarlos en el menu. */
 export function listEntities() {
-  return [articulo, equipo, compra, lista, entrega, proveedor, empleado, mantenimiento, usuario];
+  return [articulo, equipo, compra, lista, entrega, proveedor, empleado, mantenimiento, dvr, licencias, usuario];
 }
 
 export { REGISTRY };

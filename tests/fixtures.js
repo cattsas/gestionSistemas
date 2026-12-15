@@ -37,6 +37,14 @@ export const CASOS = {
     },
     invalido: { fecha: "no es fecha", tarea: "x", realizo: 0, observaciones: "" },
   },
+  dvr: {
+    valido: { ip: "192.168.1.20", pass: "dvr-clave", red24: true, patron: "" },
+    invalido: { ip: "999.1.1.1", pass: "", red24: "tal vez", patron: "ab" },
+  },
+  licencias: {
+    valido: { producto: "Office 2021", clave: "AAAAA-BBBBB-CCCCC", vto: "2027-12-31" },
+    invalido: { producto: "", clave: "", vto: "no es fecha" },
+  },
   compra: {
     valido: { fecha: "2026-03-20", nro_comprobante: "A-0001-00000001", proveedor: 1 },
     invalido: { fecha: "ayer", nro_comprobante: "", proveedor: 0 },

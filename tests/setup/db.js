@@ -12,6 +12,8 @@ const TABLAS = [
   "empleado",
   "proveedor",
   "usuario",
+  "dvr",
+  "licencias",
 ];
 
 export async function limpiarBase() {

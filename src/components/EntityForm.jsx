@@ -260,6 +260,23 @@ export default function EntityForm({
           </Select>
         );
 
+      case "boolean":
+        // Radix Select maneja strings: se usa "true"/"false" y el zod del
+        // descriptor los convierte a booleano.
+        return (
+          <Select onValueChange={field.onChange} value={field.value ?? ""} disabled={disabled}>
+            <FormControl>
+              <SelectTrigger>
+                <SelectValue placeholder={`Seleccione ${f.label.toLowerCase()}`} />
+              </SelectTrigger>
+            </FormControl>
+            <SelectContent>
+              <SelectItem value="true">Sí</SelectItem>
+              <SelectItem value="false">No</SelectItem>
+            </SelectContent>
+          </Select>
+        );
+
       case "reference": {
         const items = options[f.name] ?? [];
         const select = (
@@ -322,7 +339,7 @@ export default function EntityForm({
                   {f.label}
                   {f.required && <span className="text-destructive"> *</span>}
                 </FormLabel>
-                {f.control === "enum" || f.control === "reference" ? (
+                {f.control === "enum" || f.control === "reference" || f.control === "boolean" ? (
                   renderControl(f, field)
                 ) : (
                   <FormControl>{renderControl(f, field)}</FormControl>
