@@ -30,3 +30,16 @@ export async function sumarStock(id, cantidad) {
   const [serialized] = await enrich("articulo", [serializeRow(entity, row)]);
   return serialized;
 }
+
+/**
+ * Marca un articulo para que no vuelva a aparecer en los avisos de stock
+ * bajo. Se deshace desde la edicion del articulo.
+ */
+export async function ignorarAlertaStock(id) {
+  const existe = await prisma.articulo.findUnique({ where: { id }, select: { id: true } });
+  if (!existe) {
+    throw new ApiError("NOT_FOUND", `No se encontró artículo con id ${id}`);
+  }
+  await prisma.articulo.update({ where: { id }, data: { ignorar_alerta_stock: true } });
+  return { id, ignorar_alerta_stock: true };
+}

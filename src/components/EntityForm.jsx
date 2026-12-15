@@ -90,6 +90,8 @@ export default function EntityForm({
   // alerta_stock en la respuesta de /api/entrega), se muestra un modal y la
   // navegacion espera a que se lo cierre.
   const [alertaStock, setAlertaStock] = useState(null);
+  const [ignorandoAlerta, setIgnorandoAlerta] = useState(false);
+  const [errorAlerta, setErrorAlerta] = useState(null);
 
   const esAlta = mode === "create";
   const soloLectura = mode === "view";
@@ -344,9 +346,31 @@ export default function EntityForm({
     }
   }
 
+  // "No avisar más" del modal: marca el articulo y sigue como si se hubiera
+  // cerrado el aviso.
+  async function ignorarAlertaStock() {
+    setIgnorandoAlerta(true);
+    setErrorAlerta(null);
+    try {
+      const res = await fetch(`/api/articulo/${alertaStock.id}/ignorar-alerta`, { method: "POST" });
+      if (!res.ok) {
+        const cuerpo = await res.json().catch(() => null);
+        setErrorAlerta(cuerpo?.error?.message ?? "No se pudo ignorar la alerta");
+        return;
+      }
+      cerrarAlertaStock();
+    } catch (error) {
+      console.error("Error al ignorar la alerta", error);
+      setErrorAlerta("No se pudo contactar al servidor");
+    } finally {
+      setIgnorandoAlerta(false);
+    }
+  }
+
   function cerrarAlertaStock(irAlArticulo = false) {
     const { url, id } = alertaStock;
     setAlertaStock(null);
+    setErrorAlerta(null);
     router.push(irAlArticulo ? `/dashboard/articulo/${id}` : url);
     router.refresh();
   }
@@ -458,16 +482,31 @@ export default function EntityForm({
                   }.`}
             </DialogDescription>
           </DialogHeader>
+          {errorAlerta && (
+            <p className="text-sm text-red-600" role="alert">
+              {errorAlerta}
+            </p>
+          )}
           <DialogFooter className="gap-2">
+            <Button
+              type="button"
+              variant="outline"
+              className="border-red-300 text-red-700 hover:bg-red-50"
+              onClick={ignorarAlertaStock}
+              disabled={ignorandoAlerta}
+            >
+              {ignorandoAlerta ? "Guardando…" : "Ignorar este artículo"}
+            </Button>
             <Button
               type="button"
               variant="outline"
               className="text-accent-foreground"
               onClick={() => cerrarAlertaStock(true)}
+              disabled={ignorandoAlerta}
             >
               Ver artículo
             </Button>
-            <Button type="button" onClick={() => cerrarAlertaStock()}>
+            <Button type="button" onClick={() => cerrarAlertaStock()} disabled={ignorandoAlerta}>
               Entendido
             </Button>
           </DialogFooter>

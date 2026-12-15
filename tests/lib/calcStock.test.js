@@ -114,4 +114,19 @@ describe("stock bajo", () => {
     expect(await getAlertaStockBajo(1)).toBeNull();
     expect(await getAlertaStockBajo(99999)).toBeNull();
   });
+
+  it("un articulo marcado para ignorar no aparece en el aviso ni en la alerta", async () => {
+    await prisma.articulo.update({
+      where: { id: 1 },
+      data: { stock_inicial: 1, ignorar_alerta_stock: true },
+    });
+
+    expect(await getArticulosStockBajo()).toEqual([]);
+    expect(await getAlertaStockBajo(1)).toBeNull();
+
+    // Reactivarlo lo devuelve.
+    await prisma.articulo.update({ where: { id: 1 }, data: { ignorar_alerta_stock: false } });
+    expect((await getArticulosStockBajo()).map((a) => a.id)).toEqual([1]);
+    expect(await getAlertaStockBajo(1)).not.toBeNull();
+  });
 });

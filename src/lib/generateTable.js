@@ -1,9 +1,11 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { DataTable } from "@/components/DataTable";
 import { getEntity } from "@/lib/entities";
 import { columnsFor } from "@/lib/entities/helpers";
 import { list } from "@/lib/services/crud";
 import { getSession } from "@/lib/auth/getSession";
+import { DIAS_AVISO, diasHasta } from "@/lib/licencias";
 
 /**
  * Tabla de una entidad.
@@ -13,15 +15,21 @@ import { getSession } from "@/lib/auth/getSession";
  * activar el middleware, porque un fetch server-side no lleva la cookie.
  * Ahora llama directo a la capa de servicio.
  */
-export default async function GenerateTable({ end }) {
+export default async function GenerateTable({ end, filtro }) {
   const entity = getEntity(end);
   if (!entity) notFound();
 
-  const data = await list(end);
+  const todos = await list(end);
+  // "por-vencer" (solo licencias): las vencidas y las que vencen en DIAS_AVISO
+  // dias o menos, las mismas que cuenta la card del dashboard.
+  const data =
+    filtro === "por-vencer" ? todos.filter((l) => diasHasta(l.vto) <= DIAS_AVISO) : todos;
 
   // Sin adjetivo a proposito: "cargados" no concuerda con los femeninos
   // (entregas, compras, lineas de compra).
-  const emptyMessage = `No hay ${entity.label.many.toLowerCase()} para mostrar`;
+  const emptyMessage = filtro
+    ? `No hay ${entity.label.many.toLowerCase()} vencidas ni por vencer`
+    : `No hay ${entity.label.many.toLowerCase()} para mostrar`;
 
   // Solo hace falta para deshabilitar "Borrar" en la propia fila de usuario:
   // el servidor ya lo rechaza igual, esto es nada mas para no ofrecer una
@@ -30,6 +38,17 @@ export default async function GenerateTable({ end }) {
 
   return (
     <div className="container mt-10">
+      {filtro === "por-vencer" && (
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-md border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">
+          <span>
+            Mostrando {data.length} de {todos.length} licencias: las vencidas y las que vencen en{" "}
+            {DIAS_AVISO} días o menos.
+          </span>
+          <Link href={`/dashboard/${end}`} className="font-medium underline">
+            Ver todas
+          </Link>
+        </div>
+      )}
       <DataTable
         end={end}
         columns={columnsFor(entity)}

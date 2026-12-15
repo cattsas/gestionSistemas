@@ -145,12 +145,3 @@ export async function optionsForForm(name) {
   );
   return Object.fromEntries(entries);
 }
-
-/** Conteo por entidad, para las tarjetas del dashboard. */
-export async function countAll() {
-  const { listEntities } = await import("@/lib/entities");
-  const entries = await Promise.all(
-    listEntities().map(async (e) => [e.name, await prisma[e.model].count()])
-  );
-  return Object.fromEntries(entries);
-}

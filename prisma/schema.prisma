@@ -8,13 +8,16 @@ datasource db {
 }
 
 model articulo {
-  id            Int                @id @default(autoincrement())
-  id_proveedor  Int
-  descripcion   String             @db.VarChar(50)
-  categoria     articulo_categoria @default(otros)
+  id                   Int                @id @default(autoincrement())
+  id_proveedor         Int
+  descripcion          String             @db.VarChar(50)
+  categoria            articulo_categoria @default(otros)
   // Punto de partida del stock calculado (compras - entregas). Se carga una
   // sola vez, al alta manual del articulo; despues el stock se mueve solo.
-  stock_inicial Int                @default(0)
+  stock_inicial        Int                @default(0)
+  // Si es true, el articulo no entra en los avisos de stock bajo (card del
+  // dashboard ni modal de la entrega). Se reactiva desde la edicion.
+  ignorar_alerta_stock Boolean            @default(false)
 
   proveedor proveedor @relation(fields: [id_proveedor], references: [id], onUpdate: Restrict, map: "articulo_ibfk_1")
   entregas  entrega[]
@@ -70,8 +73,8 @@ model equipo {
 
   // SetNull y no Cascade: dar de baja a un empleado no debe borrar sus
   // equipos, solo dejarlos sin asignar.
-  empleadoRef      empleado?      @relation(fields: [empleado], references: [id], onDelete: SetNull, map: "equipo_ibfk_1")
-  mantenimientos   mantenimiento[]
+  empleadoRef    empleado?       @relation(fields: [empleado], references: [id], onDelete: SetNull, map: "equipo_ibfk_1")
+  mantenimientos mantenimiento[]
 
   @@index([empleado], map: "emp")
 }

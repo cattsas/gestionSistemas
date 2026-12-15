@@ -74,6 +74,21 @@ const articulo = {
       createOnly: true,
       zod: opcionalEntero(z.coerce.number().int().nonnegative("Debe ser 0 o mayor")),
     },
+    {
+      // Si es "Sí", el articulo no entra en los avisos de stock bajo. Lo marca
+      // el boton "Ignorar" del dashboard o del modal de la entrega; aca se
+      // puede volver a activar. Opcional: si no viene, no se toca (en el alta
+      // queda en el default de la base: "No").
+      name: "ignorar_alerta_stock",
+      label: "Ignorar alerta de stock bajo",
+      control: "boolean",
+      required: false,
+      defaultValue: "false",
+      zod: z
+        .union([z.boolean(), z.enum(["true", "false"])])
+        .nullish()
+        .transform((v) => (v == null ? undefined : v === true || v === "true")),
+    },
   ],
   // El stock no es una columna: sale del stock inicial mas compras menos
   // entregas.

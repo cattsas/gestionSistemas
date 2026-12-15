@@ -37,7 +37,11 @@ export const STOCK_BAJO = 2;
 export async function getArticulosStockBajo() {
   const [stock, articulos] = await Promise.all([
     getStockMap(),
-    prisma.articulo.findMany({ select: { id: true, descripcion: true } }),
+    // Los que se marcaron para ignorar no vuelven a aparecer en el aviso.
+    prisma.articulo.findMany({
+      where: { ignorar_alerta_stock: false },
+      select: { id: true, descripcion: true },
+    }),
   ]);
 
   return articulos
@@ -48,14 +52,18 @@ export async function getArticulosStockBajo() {
 
 /**
  * Aviso para mostrar tras una entrega: { id, descripcion, stock } si lo que
- * le queda al articulo es STOCK_BAJO o menos, null si no hay nada que avisar.
+ * le queda al articulo es STOCK_BAJO o menos, null si no hay nada que avisar
+ * (tambien si el articulo esta marcado para ignorar su alerta).
  */
 export async function getAlertaStockBajo(id) {
   const [stock, articulo] = await Promise.all([
     getStockRestante(id),
-    prisma.articulo.findUnique({ where: { id }, select: { id: true, descripcion: true } }),
+    prisma.articulo.findUnique({
+      where: { id },
+      select: { id: true, descripcion: true, ignorar_alerta_stock: true },
+    }),
   ]);
-  if (!articulo || stock > STOCK_BAJO) return null;
+  if (!articulo || articulo.ignorar_alerta_stock || stock > STOCK_BAJO) return null;
   return { id: articulo.id, descripcion: articulo.descripcion, stock };
 }
 

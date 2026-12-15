@@ -155,7 +155,7 @@ export function emptyValues(entity) {
   for (const f of formFields(entity, "create")) {
     if (f.control === "number" || f.control === "float") out[f.name] = "";
     else if (f.control === "reference") out[f.name] = f.required ? "" : SIN_VALOR;
-    else out[f.name] = "";
+    else out[f.name] = f.defaultValue ?? "";
   }
   return out;
 }
