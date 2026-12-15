@@ -135,15 +135,18 @@ export default function EntityForm({
 
       onSuccess?.(body?.data);
       const destino = esAlta ? afterCreateRedirect : afterUpdateRedirect;
-      const url = (destino ?? `/dashboard/${entityName}`).replace("{id}", body?.data?.id);
+      const siguiente = (destino ?? `/dashboard/${entityName}`).replace("{id}", body?.data?.id);
 
       if (body?.data?.alerta_stock) {
-        setAlertaStock({ ...body.data.alerta_stock, url });
+        setAlertaStock({ ...body.data.alerta_stock, url: siguiente });
         return;
       }
-      router.push(url);
+      router.push(siguiente);
       router.refresh();
-    } catch {
+    } catch (error) {
+      // Se loguea: un error de codigo dentro del try se veia igual que un corte
+      // de red y no dejaba ninguna pista.
+      console.error("Error al guardar", error);
       setErrorGeneral("No se pudo contactar al servidor");
     }
   }
