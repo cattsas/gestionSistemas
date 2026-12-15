@@ -26,6 +26,39 @@ export async function getStockMap() {
   return stock;
 }
 
+/** Con esta cantidad o menos se avisa que un articulo esta por agotarse. */
+export const STOCK_BAJO = 2;
+
+/**
+ * Articulos con stock bajo (incluye los que estan en 0), del mas urgente al
+ * menos. Sale de dos consultas mas la del catalogo, sin recorrer articulo por
+ * articulo.
+ */
+export async function getArticulosStockBajo() {
+  const [stock, articulos] = await Promise.all([
+    getStockMap(),
+    prisma.articulo.findMany({ select: { id: true, descripcion: true } }),
+  ]);
+
+  return articulos
+    .map((a) => ({ ...a, stock: stock.get(a.id) ?? 0 }))
+    .filter((a) => a.stock <= STOCK_BAJO)
+    .sort((a, b) => a.stock - b.stock || a.id - b.id);
+}
+
+/**
+ * Aviso para mostrar tras una entrega: { id, descripcion, stock } si lo que
+ * le queda al articulo es STOCK_BAJO o menos, null si no hay nada que avisar.
+ */
+export async function getAlertaStockBajo(id) {
+  const [stock, articulo] = await Promise.all([
+    getStockRestante(id),
+    prisma.articulo.findUnique({ where: { id }, select: { id: true, descripcion: true } }),
+  ]);
+  if (!articulo || stock > STOCK_BAJO) return null;
+  return { id: articulo.id, descripcion: articulo.descripcion, stock };
+}
+
 /** Stock de un articulo puntual. Un articulo sin movimientos da 0, no error. */
 export async function getStockRestante(id) {
   const stock = await getStockMap();

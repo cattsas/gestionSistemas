@@ -63,3 +63,48 @@ describe("entregas respetan el stock disponible", () => {
     expect(body.error.fields.id_articulo).toBeTypeOf("string");
   });
 });
+
+describe("aviso de stock bajo en la respuesta", () => {
+  const entregar = async (stockInicial) => {
+    await prisma.articulo.update({ where: { id: 1 }, data: { stock_inicial: stockInicial } });
+    const res = await POST(req("POST", { fecha: "2026-04-02", id_articulo: 1, id_empleado: 1 }));
+    return (await res.json()).data;
+  };
+
+  it("avisa si la entrega deja 2 unidades", async () => {
+    const data = await entregar(3);
+    expect(data.alerta_stock).toEqual({ id: 1, descripcion: "Articulo Test", stock: 2 });
+  });
+
+  it("avisa que se agoto si la entrega deja 0", async () => {
+    const data = await entregar(1);
+    expect(data.alerta_stock.stock).toBe(0);
+  });
+
+  it("no avisa si quedan 3 o mas", async () => {
+    const data = await entregar(4);
+    expect(data.alerta_stock).toBeUndefined();
+  });
+
+  it("al editar solo avisa si cambia de articulo", async () => {
+    await prisma.articulo.update({ where: { id: 1 }, data: { stock_inicial: 10 } });
+    await prisma.articulo.create({
+      data: { id: 2, descripcion: "Casi sin stock", categoria: "otros", id_proveedor: 1, stock_inicial: 3 },
+    });
+    const creada = (
+      await (await POST(req("POST", { fecha: "2026-04-02", id_articulo: 1, id_empleado: 1 }))).json()
+    ).data;
+
+    // Mismo articulo (stock 9): nada que avisar.
+    const mismo = await (
+      await PUT(req("PUT", { fecha: "2026-05-01", id_articulo: 1, id_empleado: 1 }), ctx(creada.id))
+    ).json();
+    expect(mismo.data.alerta_stock).toBeUndefined();
+
+    // Pasa al articulo 2, que queda en 2.
+    const otro = await (
+      await PUT(req("PUT", { fecha: "2026-05-01", id_articulo: 2, id_empleado: 1 }), ctx(creada.id))
+    ).json();
+    expect(otro.data.alerta_stock).toEqual({ id: 2, descripcion: "Casi sin stock", stock: 2 });
+  });
+});

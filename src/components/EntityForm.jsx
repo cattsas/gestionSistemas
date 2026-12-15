@@ -19,6 +19,14 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import {
   Form,
   FormControl,
   FormField,
@@ -78,6 +86,10 @@ export default function EntityForm({
   // se autocompletan los campos indicados con los de ese registro (ej. la
   // descripcion de un articulo a partir de su codigo).
   const [lookupHint, setLookupHint] = useState(null);
+  // Si el servidor avisa que el articulo quedo con poco stock (ver
+  // alerta_stock en la respuesta de /api/entrega), se muestra un modal y la
+  // navegacion espera a que se lo cierre.
+  const [alertaStock, setAlertaStock] = useState(null);
 
   const esAlta = mode === "create";
   const soloLectura = mode === "view";
@@ -123,7 +135,13 @@ export default function EntityForm({
 
       onSuccess?.(body?.data);
       const destino = esAlta ? afterCreateRedirect : afterUpdateRedirect;
-      router.push((destino ?? `/dashboard/${entityName}`).replace("{id}", body?.data?.id));
+      const url = (destino ?? `/dashboard/${entityName}`).replace("{id}", body?.data?.id);
+
+      if (body?.data?.alerta_stock) {
+        setAlertaStock({ ...body.data.alerta_stock, url });
+        return;
+      }
+      router.push(url);
       router.refresh();
     } catch {
       setErrorGeneral("No se pudo contactar al servidor");
@@ -323,6 +341,13 @@ export default function EntityForm({
     }
   }
 
+  function cerrarAlertaStock(irAlArticulo = false) {
+    const { url, id } = alertaStock;
+    setAlertaStock(null);
+    router.push(irAlArticulo ? `/dashboard/articulo/${id}` : url);
+    router.refresh();
+  }
+
   const campos = formFields(entity, modoValidacion).filter((f) => !(f.name in fixedValues));
 
   return (
@@ -412,6 +437,39 @@ export default function EntityForm({
           )}
         </div>
       </form>
+
+      <Dialog
+        open={alertaStock !== null}
+        onOpenChange={(abierto) => !abierto && cerrarAlertaStock()}
+      >
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>
+              {alertaStock?.stock === 0 ? "Artículo sin stock" : "Stock bajo"}
+            </DialogTitle>
+            <DialogDescription>
+              {alertaStock?.stock === 0
+                ? `Con esta entrega, "${alertaStock?.descripcion}" (#${alertaStock?.id}) se quedó sin unidades.`
+                : `Con esta entrega, de "${alertaStock?.descripcion}" (#${alertaStock?.id}) ${
+                    alertaStock?.stock === 1 ? "queda 1 unidad" : `quedan ${alertaStock?.stock} unidades`
+                  }.`}
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter className="gap-2">
+            <Button
+              type="button"
+              variant="outline"
+              className="text-accent-foreground"
+              onClick={() => cerrarAlertaStock(true)}
+            >
+              Ver artículo
+            </Button>
+            <Button type="button" onClick={() => cerrarAlertaStock()}>
+              Entendido
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </Form>
   );
 }

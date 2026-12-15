@@ -1,5 +1,11 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { getStockMap, getStockRestante } from "@/lib/calcStock";
+import {
+  STOCK_BAJO,
+  getAlertaStockBajo,
+  getArticulosStockBajo,
+  getStockMap,
+  getStockRestante,
+} from "@/lib/calcStock";
 import { limpiarBase, prisma, sembrarBase } from "../setup/db";
 
 beforeEach(async () => {
@@ -65,5 +71,47 @@ describe("calculo de stock", () => {
     await entregar();
 
     await expect(getStockRestante(1)).resolves.toBe(24);
+  });
+});
+
+describe("stock bajo", () => {
+  it("el umbral es de 2 unidades", () => {
+    expect(STOCK_BAJO).toBe(2);
+  });
+
+  it("incluye un articulo en 0, 1 y 2, y excluye uno en 3", async () => {
+    await prisma.articulo.createMany({
+      data: [
+        { id: 2, descripcion: "Con 1", categoria: "otros", id_proveedor: 1, stock_inicial: 1 },
+        { id: 3, descripcion: "Con 2", categoria: "otros", id_proveedor: 1, stock_inicial: 2 },
+        { id: 4, descripcion: "Con 3", categoria: "otros", id_proveedor: 1, stock_inicial: 3 },
+      ],
+    });
+
+    const bajos = await getArticulosStockBajo();
+
+    // El articulo 1 de sembrarBase esta en 0: el mas urgente va primero.
+    expect(bajos.map((a) => [a.id, a.stock])).toEqual([
+      [1, 0],
+      [2, 1],
+      [3, 2],
+    ]);
+  });
+
+  it("descuenta las entregas antes de comparar con el umbral", async () => {
+    await prisma.articulo.update({ where: { id: 1 }, data: { stock_inicial: 3 } });
+    expect(await getArticulosStockBajo()).toHaveLength(0);
+
+    await entregar();
+    expect((await getArticulosStockBajo()).map((a) => a.id)).toEqual([1]);
+  });
+
+  it("la alerta trae la descripcion y el stock, o null si no hace falta", async () => {
+    await prisma.articulo.update({ where: { id: 1 }, data: { stock_inicial: 2 } });
+    expect(await getAlertaStockBajo(1)).toEqual({ id: 1, descripcion: "Articulo Test", stock: 2 });
+
+    await prisma.articulo.update({ where: { id: 1 }, data: { stock_inicial: 3 } });
+    expect(await getAlertaStockBajo(1)).toBeNull();
+    expect(await getAlertaStockBajo(99999)).toBeNull();
   });
 });

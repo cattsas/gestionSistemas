@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { item } from "@/lib/api/crudRoute";
 import { ApiError, handleError, ok, parseId, readJson } from "@/lib/api/respond";
-import { getStockRestante } from "@/lib/calcStock";
+import { getAlertaStockBajo, getStockRestante } from "@/lib/calcStock";
 import * as crud from "@/lib/services/crud";
 
 export const { GET, DELETE } = item("entrega");
@@ -18,10 +18,12 @@ export async function PUT(request, context) {
     id = parseId((await context.params).id);
     const raw = await readJson(request);
     const idArticulo = idArticuloSchema.safeParse(raw.id_articulo);
+    let cambioDeArticulo = false;
 
     if (idArticulo.success) {
       const previa = await crud.getOne("entrega", id);
-      if (previa.id_articulo !== idArticulo.data) {
+      cambioDeArticulo = previa.id_articulo !== idArticulo.data;
+      if (cambioDeArticulo) {
         const stock = await getStockRestante(idArticulo.data);
         if (stock <= 0) {
           throw new ApiError("VALIDATION", "Hay campos con errores", {
@@ -31,7 +33,13 @@ export async function PUT(request, context) {
       }
     }
 
-    return ok(await crud.update("entrega", id, raw), { message: "Entrega actualizada" });
+    const actualizada = await crud.update("entrega", id, raw);
+    // Solo avisa si la edicion movio la entrega a otro articulo: cambiar la
+    // fecha o el empleado no altera ningun stock.
+    const alerta = cambioDeArticulo ? await getAlertaStockBajo(actualizada.id_articulo) : null;
+    return ok(alerta ? { ...actualizada, alerta_stock: alerta } : actualizada, {
+      message: "Entrega actualizada",
+    });
   } catch (error) {
     return handleError(error, { label: "entrega", id });
   }
