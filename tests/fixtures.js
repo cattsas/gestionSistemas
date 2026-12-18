@@ -58,8 +58,8 @@ export const CASOS = {
     invalido: { compra: 0, articulo: 0, cantidad: -1, precio_unitario: "gratis" },
   },
   entrega: {
-    valido: { fecha: "2026-04-02", id_articulo: 1, id_empleado: 1 },
-    invalido: { fecha: "", id_articulo: 0, id_empleado: 0 },
+    valido: { fecha: "2026-04-02", id_articulo: 1, id_empleado: 1, cantidad: 1 },
+    invalido: { fecha: "", id_articulo: 0, id_empleado: 0, cantidad: 0 },
   },
   usuario: {
     valido: { usuario: "operador1", pass: "unaClaveSegura9" },

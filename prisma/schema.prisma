@@ -69,6 +69,7 @@ model entrega {
   id_articulo Int
   fecha       DateTime @db.Date
   id_empleado Int
+  cantidad    Int      @default(1)
 
   articulo articulo @relation(fields: [id_articulo], references: [id], onUpdate: Restrict, map: "entrega_ibfk_1")
   empleado empleado @relation(fields: [id_empleado], references: [id], onUpdate: Restrict, map: "entrega_ibfk_2")

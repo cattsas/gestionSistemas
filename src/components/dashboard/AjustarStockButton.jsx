@@ -2,10 +2,10 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { ChevronDown, ChevronUp } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { NumberStepper } from "@/components/ui/number-stepper";
 import { Label } from "@/components/ui/label";
 import {
   Select,
@@ -45,12 +45,6 @@ export default function AjustarStockButton({ articuloId, descripcion }) {
     setErrores({});
     setError(null);
     setAbierto(true);
-  }
-
-  function cambiarCantidad(delta) {
-    const actual = Number.parseInt(cantidad, 10);
-    const base = Number.isInteger(actual) ? actual : 0;
-    setCantidad(String(Math.max(1, base + delta)));
   }
 
   async function guardar(e) {
@@ -135,38 +129,12 @@ export default function AjustarStockButton({ articuloId, descripcion }) {
 
             <div className="space-y-1">
               <Label htmlFor="ajuste-cantidad">Cantidad</Label>
-              {/* Flechas propias: las nativas del navegador no admiten colores. */}
-              <div className="relative">
-                <Input
-                  className="border-slate-800 pr-8 [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
-                  id="ajuste-cantidad"
-                  type="number"
-                  min="1"
-                  step="1"
-                  value={cantidad}
-                  onChange={(e) => setCantidad(e.target.value)}
-                />
-                <div className="absolute inset-y-px right-px flex w-6 flex-col overflow-hidden rounded-r-md bg-green-800 text-slate-800">
-                  <button
-                    type="button"
-                    tabIndex={-1}
-                    aria-label="Aumentar cantidad"
-                    onClick={() => cambiarCantidad(1)}
-                    className="flex flex-1 items-center justify-center hover:bg-green-700"
-                  >
-                    <ChevronUp className="h-3.5 w-3.5" />
-                  </button>
-                  <button
-                    type="button"
-                    tabIndex={-1}
-                    aria-label="Disminuir cantidad"
-                    onClick={() => cambiarCantidad(-1)}
-                    className="flex flex-1 items-center justify-center hover:bg-green-700"
-                  >
-                    <ChevronDown className="h-3.5 w-3.5" />
-                  </button>
-                </div>
-              </div>
+              <NumberStepper
+                className="border-slate-800"
+                id="ajuste-cantidad"
+                value={cantidad}
+                onValueChange={setCantidad}
+              />
               {errores.cantidad && <p className="text-sm text-red-600">{errores.cantidad}</p>}
             </div>
 

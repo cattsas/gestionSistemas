@@ -1,6 +1,8 @@
 import prisma from "@/lib/prisma";
 
 /**
+ * Stock = stock_inicial + compras - SUM(cantidad de entregas) + ajustes.
+ *
  * Stock de todos los articulos en pocas consultas.
  *
  * Antes se hacia una funcion por articulo dentro de un map, y cada llamada
@@ -10,7 +12,7 @@ export async function getStockMap() {
   const [articulos, comprado, entregado, ajustado] = await Promise.all([
     prisma.articulo.findMany({ select: { id: true, stock_inicial: true } }),
     prisma.lista.groupBy({ by: ["articulo"], _sum: { cantidad: true } }),
-    prisma.entrega.groupBy({ by: ["id_articulo"], _count: { id: true } }),
+    prisma.entrega.groupBy({ by: ["id_articulo"], _sum: { cantidad: true } }),
     prisma.ajuste.groupBy({ by: ["id_articulo"], _sum: { cantidad: true } }),
   ]);
 
@@ -22,7 +24,7 @@ export async function getStockMap() {
     stock.set(c.articulo, (stock.get(c.articulo) ?? 0) + (c._sum.cantidad ?? 0));
   }
   for (const e of entregado) {
-    stock.set(e.id_articulo, (stock.get(e.id_articulo) ?? 0) - e._count.id);
+    stock.set(e.id_articulo, (stock.get(e.id_articulo) ?? 0) - (e._sum.cantidad ?? 0));
   }
   // Los ajustes manuales suman (cantidad > 0) o restan (cantidad < 0).
   for (const a of ajustado) {
@@ -81,14 +83,14 @@ export async function getStockRestante(id, client = prisma) {
   const [articulo, comprado, entregado, ajustado] = await Promise.all([
     client.articulo.findUnique({ where: { id }, select: { stock_inicial: true } }),
     client.lista.aggregate({ where: { articulo: id }, _sum: { cantidad: true } }),
-    client.entrega.count({ where: { id_articulo: id } }),
+    client.entrega.aggregate({ where: { id_articulo: id }, _sum: { cantidad: true } }),
     client.ajuste.aggregate({ where: { id_articulo: id }, _sum: { cantidad: true } }),
   ]);
 
   return (
     (articulo?.stock_inicial ?? 0) +
     (comprado._sum.cantidad ?? 0) -
-    entregado +
+    (entregado._sum.cantidad ?? 0) +
     (ajustado._sum.cantidad ?? 0)
   );
 }

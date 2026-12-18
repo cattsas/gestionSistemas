@@ -216,7 +216,7 @@ describe("ajustes de stock", () => {
 
 describe("entregas simultaneas", () => {
   const pedido = () =>
-    entregar(req("POST", { fecha: "2026-04-02", id_articulo: 1, id_empleado: 1 }));
+    entregar(req("POST", { fecha: "2026-04-02", id_articulo: 1, id_empleado: 1, cantidad: 1 }));
 
   it("dos entregas a la vez de la ultima unidad: una entra y la otra no", async () => {
     await prisma.articulo.update({ where: { id: 1 }, data: { stock_inicial: 1 } });

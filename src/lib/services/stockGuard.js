@@ -30,7 +30,11 @@ const unicos = (ids) => [...new Set(ids.filter((id) => Number.isInteger(id)))];
 const REGLAS = {
   entrega: {
     create: ({ data }) => [data.id_articulo],
-    update: ({ data, previo }) => (data.id_articulo !== previo.id_articulo ? [data.id_articulo] : []),
+    // Editar una entrega baja el stock si cambia de articulo o si entrega mas unidades.
+    update: ({ data, previo }) =>
+      data.id_articulo !== previo.id_articulo || data.cantidad > previo.cantidad
+        ? [data.id_articulo]
+        : [],
     remove: () => [],
   },
   lista: {
@@ -75,7 +79,12 @@ export function tieneGuarda(nombre) {
 
 /** Opciones de $transaction para las entidades con guarda. */
 export function opcionesTransaccion(nombre) {
-  return tieneGuarda(nombre) ? { isolationLevel: AISLAMIENTO } : undefined;
+  // maxWait/timeout: las operaciones sobre el mismo articulo se serializan con
+  // FOR UPDATE, asi que varias a la vez esperan turno. Con los 2 s por defecto
+  // de Prisma, una rafaga fallaba con "Unable to start a transaction".
+  return tieneGuarda(nombre)
+    ? { isolationLevel: AISLAMIENTO, maxWait: 15000, timeout: 15000 }
+    : undefined;
 }
 
 /** Articulos que la operacion puede haber dejado con menos stock. */
@@ -103,7 +112,7 @@ export async function verificar(nombre, tx, ids) {
     // Entregar sin stock es un error del campo "articulo", como siempre.
     if (nombre === "entrega") {
       throw new ApiError("VALIDATION", "Hay campos con errores", {
-        id_articulo: "No hay stock disponible para este artículo",
+        id_articulo: "No hay stock suficiente para entregar esa cantidad",
       });
     }
 

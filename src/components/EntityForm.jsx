@@ -17,6 +17,7 @@ import {
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { NumberStepper } from "@/components/ui/number-stepper";
 import { Textarea } from "@/components/ui/textarea";
 import {
   Dialog,
@@ -248,6 +249,16 @@ export default function EntityForm({
         );
 
       case "number":
+        // Con `stepper` el campo lleva flechas propias (ver number-stepper).
+        if (f.stepper) {
+          return (
+            <NumberStepper
+              {...field}
+              onValueChange={field.onChange}
+              disabled={disabled}
+            />
+          );
+        }
         return (
           <Input
             {...field}

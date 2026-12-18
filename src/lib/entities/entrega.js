@@ -29,8 +29,20 @@ const entrega = {
       ref: { entity: "empleado", relation: "empleado" },
       zod: z.coerce.number().int().positive("Seleccione un empleado"),
     },
+    {
+      name: "cantidad",
+      label: "Cantidad",
+      control: "number",
+      stepper: true,
+      required: true,
+      defaultValue: "1",
+      zod: z.coerce
+        .number({ invalid_type_error: "Debe ser un número" })
+        .int("Debe ser un número entero")
+        .positive("Debe ser mayor a 0"),
+    },
   ],
-  list: ["id", "fecha", "id_articulo", "id_empleado"],
+  list: ["id", "fecha", "id_articulo", "id_empleado", "cantidad"],
 };
 
 export default entrega;

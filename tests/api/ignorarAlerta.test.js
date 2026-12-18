@@ -42,7 +42,7 @@ describe("ignorar la alerta de stock de un articulo", () => {
     await POST(req("POST"), ctx(1));
 
     const res = await POST_ENTREGA(
-      req("POST", { fecha: "2026-04-02", id_articulo: 1, id_empleado: 1 })
+      req("POST", { fecha: "2026-04-02", id_articulo: 1, id_empleado: 1, cantidad: 1 })
     );
     const body = await res.json();
 

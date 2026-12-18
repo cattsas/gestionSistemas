@@ -6,7 +6,7 @@ import * as crud from "@/lib/services/crud";
 export const { GET } = collection("entrega");
 
 /**
- * Cada entrega resta 1 al stock del articulo. Que haya stock lo verifica la
+ * Cada entrega resta su `cantidad` (por defecto 1) al stock del articulo. Que haya stock lo verifica la
  * guarda de crud.create (ver services/stockGuard), dentro de la transaccion:
  * hacerlo aca antes dejaba pasar dos entregas simultaneas de la ultima unidad.
  */
