@@ -66,6 +66,8 @@ export default function EntityForm({
   afterUpdateRedirect,
   submitLabel,
   cancelHref,
+  // Elemento extra alineado a la derecha de la fila de botones (ej. "Ajustar stock").
+  accionDerecha = null,
   // Los calculados se muestran por defecto (solo lectura) en modo edicion.
   // Se puede apagar cuando ya se muestran en otro lado del layout, como el
   // importe_total de compra junto a su tabla de lineas.
@@ -438,7 +440,7 @@ export default function EntityForm({
           </p>
         )}
 
-        <div className="flex gap-3 pt-2">
+        <div className="flex items-center gap-3 pt-2">
           {!soloLectura && (
             <Button type="submit" disabled={form.formState.isSubmitting}>
               {form.formState.isSubmitting ? "Guardando…" : submitLabel ?? "Guardar"}
@@ -462,6 +464,7 @@ export default function EntityForm({
               Editar
             </Button>
           )}
+          {accionDerecha && <div className="ml-auto">{accionDerecha}</div>}
         </div>
       </form>
 

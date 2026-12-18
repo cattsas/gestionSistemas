@@ -1,10 +1,17 @@
 import { notFound } from "next/navigation";
 import PageTitle from "@/components/dashboard/PageTitle";
 import EntityForm from "@/components/EntityForm";
+import AjustarStockButton from "@/components/dashboard/AjustarStockButton";
 import CompraDetalle from "@/components/dashboard/CompraDetalle";
 import { getEntity } from "@/lib/entities";
 import { getOne, listOptions, optionsForForm } from "@/lib/services/crud";
 import { getCompraDetalle } from "@/lib/services/compra";
+
+function displayName(descriptor, registro) {
+  const df = descriptor.displayField;
+  const valor = typeof df === "function" ? df(registro) : registro[df];
+  return String(valor ?? "");
+}
 
 export default async function DetalleEntidad({ params, searchParams }) {
   const { entity, id } = await params;
@@ -84,6 +91,11 @@ export default async function DetalleEntidad({ params, searchParams }) {
         options={options}
         mode={modo}
         cancelHref={cancelHref}
+        accionDerecha={
+          entity === "articulo" && modo === "update" ? (
+            <AjustarStockButton articuloId={parsedId} descripcion={displayName(descriptor, registro)} />
+          ) : null
+        }
       />
     </section>
   );
