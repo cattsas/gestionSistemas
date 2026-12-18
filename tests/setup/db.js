@@ -3,6 +3,7 @@ import prisma from "@/lib/prisma";
 // Orden inverso al de las FK. Se desactiva la verificacion para poder truncar
 // de un saque: es bastante mas rapido que borrar respetando las relaciones.
 const TABLAS = [
+  "ajuste",
   "entrega",
   "lista",
   "compra",

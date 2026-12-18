@@ -45,6 +45,10 @@ export const CASOS = {
     valido: { producto: "Office 2021", clave: "AAAAA-BBBBB-CCCCC", vto: "2027-12-31" },
     invalido: { producto: "", clave: "", vto: "no es fecha" },
   },
+  ajuste: {
+    valido: { fecha: "2026-06-01", id_articulo: 1, cantidad: 5, motivo: "Conteo fisico" },
+    invalido: { fecha: "ayer", id_articulo: 0, cantidad: 0, motivo: "" },
+  },
   compra: {
     valido: { fecha: "2026-03-20", nro_comprobante: "A-0001-00000001", proveedor: 1 },
     invalido: { fecha: "ayer", nro_comprobante: "", proveedor: 0 },

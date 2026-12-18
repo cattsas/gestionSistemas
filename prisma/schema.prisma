@@ -22,8 +22,23 @@ model articulo {
   proveedor proveedor @relation(fields: [id_proveedor], references: [id], onUpdate: Restrict, map: "articulo_ibfk_1")
   entregas  entrega[]
   lineas    lista[]
+  ajustes   ajuste[]
 
   @@index([id_proveedor], map: "id_proveedor")
+}
+
+// Correccion manual del stock calculado (conteo fisico, rotura, faltante).
+// cantidad > 0 suma y cantidad < 0 resta; el motivo queda como constancia.
+model ajuste {
+  id          Int      @id @default(autoincrement())
+  fecha       DateTime @db.Date
+  id_articulo Int
+  cantidad    Int
+  motivo      String   @db.VarChar(100)
+
+  articulo articulo @relation(fields: [id_articulo], references: [id], onUpdate: Restrict, map: "ajuste_ibfk_1")
+
+  @@index([id_articulo], map: "id_articulo")
 }
 
 model compra {

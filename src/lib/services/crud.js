@@ -18,6 +18,12 @@ import {
 } from "@/lib/entities/helpers";
 import { ApiError } from "@/lib/api/respond";
 import { enrich } from "./enrichers";
+import {
+  articulosAfectados,
+  bloquear,
+  opcionesTransaccion,
+  verificar,
+} from "./stockGuard";
 
 const noEncontrado = (entity, id) =>
   new ApiError("NOT_FOUND", `No se encontró ${entity.label.one.toLowerCase()} con id ${id}`);
@@ -70,15 +76,22 @@ export async function create(name, raw) {
   const data = await prepare(entity, raw, "create");
 
   const row = await prisma.$transaction(async (tx) => {
+    // Si la operacion puede dejar un articulo con stock negativo, se lo
+    // bloquea antes de escribir y se verifica despues (ver stockGuard).
+    const afectados = await articulosAfectados(entity.name, "create", { data, tx });
+    await bloquear(tx, afectados);
+
     const creado = await tx[entity.model].create({ data });
     if (entity.hooks?.afterWrite) {
       await entity.hooks.afterWrite(creado, { tx, mode: "create" });
     }
+    await verificar(entity.name, tx, afectados);
+
     return tx[entity.model].findUnique({
       where: { id: creado.id },
       include: buildInclude(entity),
     });
-  });
+  }, opcionesTransaccion(entity.name));
 
   const [serialized] = await serialize(entity, [row]);
   return serialized;
@@ -92,6 +105,9 @@ export async function update(name, id, raw) {
     const previo = await tx[entity.model].findUnique({ where: { id } });
     if (!previo) throw noEncontrado(entity, id);
 
+    const afectados = await articulosAfectados(entity.name, "update", { data, previo, tx });
+    await bloquear(tx, afectados);
+
     const actualizado = await tx[entity.model].update({ where: { id }, data });
 
     if (entity.hooks?.afterWrite) {
@@ -102,8 +118,10 @@ export async function update(name, id, raw) {
       }
     }
 
+    await verificar(entity.name, tx, afectados);
+
     return tx[entity.model].findUnique({ where: { id }, include: buildInclude(entity) });
-  });
+  }, opcionesTransaccion(entity.name));
 
   const [serialized] = await serialize(entity, [row]);
   return serialized;
@@ -116,13 +134,17 @@ export async function remove(name, id) {
     const row = await tx[entity.model].findUnique({ where: { id } });
     if (!row) throw noEncontrado(entity, id);
 
+    const afectados = await articulosAfectados(entity.name, "remove", { previo: row, tx });
+    await bloquear(tx, afectados);
+
     await tx[entity.model].delete({ where: { id } });
 
     if (entity.hooks?.afterDelete) {
       await entity.hooks.afterDelete(row, { tx });
     }
+    await verificar(entity.name, tx, afectados);
     return { id };
-  });
+  }, opcionesTransaccion(entity.name));
 }
 
 /** Opciones { value, label } de una entidad, para poblar los <select>. */

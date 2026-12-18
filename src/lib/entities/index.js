@@ -8,6 +8,7 @@
  * Regla: los descriptores importan SOLO zod. Nada de Prisma ni de JSX, para
  * que puedan usarse igual en el servidor y en el navegador.
  */
+import ajuste from "./ajuste";
 import articulo from "./articulo";
 import compra from "./compra";
 import dvr from "./dvr";
@@ -21,6 +22,7 @@ import proveedor from "./proveedor";
 import usuario from "./usuario";
 
 const REGISTRY = {
+  ajuste,
   articulo,
   compra,
   dvr,
@@ -48,7 +50,7 @@ export function requireEntity(name) {
 
 /** Todos los descriptores, en el orden en que conviene mostrarlos en el menu. */
 export function listEntities() {
-  return [articulo, equipo, compra, lista, entrega, proveedor, empleado, mantenimiento, dvr, licencias, usuario];
+  return [articulo, equipo, compra, lista, entrega, ajuste, proveedor, empleado, mantenimiento, dvr, licencias, usuario];
 }
 
 export { REGISTRY };

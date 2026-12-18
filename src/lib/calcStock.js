@@ -1,16 +1,17 @@
 import prisma from "@/lib/prisma";
 
 /**
- * Stock de todos los articulos en 2 consultas.
+ * Stock de todos los articulos en pocas consultas.
  *
  * Antes se hacia una funcion por articulo dentro de un map, y cada llamada
  * disparaba 3 consultas: con N articulos eran 3N viajes a la base.
  */
 export async function getStockMap() {
-  const [articulos, comprado, entregado] = await Promise.all([
+  const [articulos, comprado, entregado, ajustado] = await Promise.all([
     prisma.articulo.findMany({ select: { id: true, stock_inicial: true } }),
     prisma.lista.groupBy({ by: ["articulo"], _sum: { cantidad: true } }),
     prisma.entrega.groupBy({ by: ["id_articulo"], _count: { id: true } }),
+    prisma.ajuste.groupBy({ by: ["id_articulo"], _sum: { cantidad: true } }),
   ]);
 
   const stock = new Map();
@@ -22,6 +23,10 @@ export async function getStockMap() {
   }
   for (const e of entregado) {
     stock.set(e.id_articulo, (stock.get(e.id_articulo) ?? 0) - e._count.id);
+  }
+  // Los ajustes manuales suman (cantidad > 0) o restan (cantidad < 0).
+  for (const a of ajustado) {
+    stock.set(a.id_articulo, (stock.get(a.id_articulo) ?? 0) + (a._sum.cantidad ?? 0));
   }
   return stock;
 }
@@ -67,10 +72,25 @@ export async function getAlertaStockBajo(id) {
   return { id: articulo.id, descripcion: articulo.descripcion, stock };
 }
 
-/** Stock de un articulo puntual. Un articulo sin movimientos da 0, no error. */
-export async function getStockRestante(id) {
-  const stock = await getStockMap();
-  return stock.get(id) ?? 0;
+/**
+ * Stock de un articulo puntual. Un articulo sin movimientos da 0, no error.
+ * `client` permite calcularlo dentro de una transaccion (ver stockGuard), que
+ * es donde hace falta ver los movimientos recien escritos.
+ */
+export async function getStockRestante(id, client = prisma) {
+  const [articulo, comprado, entregado, ajustado] = await Promise.all([
+    client.articulo.findUnique({ where: { id }, select: { stock_inicial: true } }),
+    client.lista.aggregate({ where: { articulo: id }, _sum: { cantidad: true } }),
+    client.entrega.count({ where: { id_articulo: id } }),
+    client.ajuste.aggregate({ where: { id_articulo: id }, _sum: { cantidad: true } }),
+  ]);
+
+  return (
+    (articulo?.stock_inicial ?? 0) +
+    (comprado._sum.cantidad ?? 0) -
+    entregado +
+    (ajustado._sum.cantidad ?? 0)
+  );
 }
 
 export default getStockRestante;

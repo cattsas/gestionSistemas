@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { collection, item } from "@/lib/api/crudRoute";
 import { getEntity } from "@/lib/entities";
-import { limpiarBase, sembrarBase } from "../setup/db";
+import { limpiarBase, prisma, sembrarBase } from "../setup/db";
 import { CASOS, ENTIDADES, ctx, req } from "../fixtures";
 
 beforeEach(async () => {
@@ -21,6 +21,7 @@ const YA_SEMBRADAS = {
   entrega: 0,
   usuario: 0,
   dvr: 0,
+  ajuste: 0,
   licencias: 0,
 };
 
@@ -28,6 +29,15 @@ describe.each(ENTIDADES)("CRUD de %s", (nombre) => {
   const { GET: getAll, POST } = collection(nombre);
   const { GET: getOne, PUT, DELETE } = item(nombre);
   const { valido, invalido } = CASOS[nombre];
+
+  // Entregar exige stock (tambien por la ruta generica): el articulo 1 de
+  // sembrarBase arranca en 0, asi que a las entregas se les da con que cubrir
+  // las que creen estos casos.
+  beforeEach(async () => {
+    if (nombre === "entrega") {
+      await prisma.articulo.update({ where: { id: 1 }, data: { stock_inicial: 10 } });
+    }
+  });
 
   it("la coleccion responde 200 con un array, incluso vacia", async () => {
     const res = await getAll();

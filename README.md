@@ -157,6 +157,15 @@ CREATE USER 'gestion'@'localhost' IDENTIFIED BY 'una-clave-larga';
 GRANT ALL PRIVILEGES ON stock.* TO 'gestion'@'localhost';
 ```
 
+Y dejar que MySQL escuche solo en la propia máquina (la app corre en el mismo
+equipo), en `my.ini` (en XAMPP: `C:\xampp\mysql\bin\my.ini`), sección `[mysqld]`:
+
+```ini
+bind-address="127.0.0.1"
+```
+
+Sin esto MySQL queda accesible desde toda la red; reiniciarlo para aplicarlo.
+
 ### 2. Publicar
 
 ```powershell

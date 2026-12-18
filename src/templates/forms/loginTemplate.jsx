@@ -5,6 +5,7 @@ import PageTitle from "@/components/dashboard/PageTitle";
 
 import { useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
+import { destinoSeguro } from "@/lib/auth/destino";
 
 export default function Login() {
   const router = useRouter();
@@ -39,7 +40,8 @@ export default function Login() {
       }
 
       // Vuelve a donde el middleware lo intercepto, si venia de algun lado.
-      const destino = searchParams.get("next") || "/dashboard";
+      // "next" viene de la URL: solo se respeta si es una ruta del dashboard.
+      const destino = destinoSeguro(searchParams.get("next"));
       router.replace(destino);
       router.refresh();
     } catch {

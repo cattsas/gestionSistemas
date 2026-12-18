@@ -130,3 +130,29 @@ describe("stock bajo", () => {
     expect(await getAlertaStockBajo(1)).not.toBeNull();
   });
 });
+
+describe("ajustes de stock", () => {
+  const ajustar = (cantidad, id_articulo = 1) =>
+    prisma.ajuste.create({
+      data: { id_articulo, cantidad, motivo: "Prueba", fecha: new Date("2026-03-01T00:00:00Z") },
+    });
+
+  it("un ajuste positivo suma y uno negativo resta, en la consulta puntual y en el mapa", async () => {
+    await comprar(10);
+    await ajustar(3);
+    await ajustar(-1);
+
+    expect(await getStockRestante(1)).toBe(12);
+    expect((await getStockMap()).get(1)).toBe(12);
+  });
+
+  it("el stock puntual coincide con el del mapa con compras, entregas y ajustes", async () => {
+    await prisma.articulo.update({ where: { id: 1 }, data: { stock_inicial: 4 } });
+    await comprar(6);
+    await entregar();
+    await ajustar(-2);
+
+    expect(await getStockRestante(1)).toBe(7);
+    expect((await getStockMap()).get(1)).toBe(7);
+  });
+});
