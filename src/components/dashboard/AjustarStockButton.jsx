@@ -131,6 +131,7 @@ export default function AjustarStockButton({ articuloId, descripcion }) {
               <Label htmlFor="ajuste-cantidad">Cantidad</Label>
               <NumberStepper
                 className="border-slate-800"
+                min={1}
                 id="ajuste-cantidad"
                 value={cantidad}
                 onValueChange={setCantidad}

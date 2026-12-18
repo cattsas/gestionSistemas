@@ -1,3 +1,4 @@
+import { usuarioDe } from "@/lib/auth/session";
 import { collection } from "@/lib/api/crudRoute";
 import { handleError, ok, readJson } from "@/lib/api/respond";
 import { getAlertaStockBajo } from "@/lib/calcStock";
@@ -12,7 +13,9 @@ export const { GET } = collection("entrega");
  */
 export async function POST(request) {
   try {
-    const creada = await crud.create("entrega", await readJson(request));
+    const creada = await crud.create("entrega", await readJson(request), {
+      usuario: await usuarioDe(request),
+    });
     // Si esta entrega deja al articulo con poco stock, el formulario lo
     // muestra en un modal antes de volver al listado.
     const alerta = await getAlertaStockBajo(creada.id_articulo);

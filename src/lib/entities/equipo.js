@@ -26,6 +26,7 @@ const equipo = {
     },
     {
       name: "ram",
+      min: 0,
       label: "RAM (GB)",
       control: "number",
       required: true,

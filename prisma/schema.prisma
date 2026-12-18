@@ -35,6 +35,8 @@ model ajuste {
   id_articulo Int
   cantidad    Int
   motivo      String   @db.VarChar(100)
+  // Usuario que cargo el movimiento (texto: sobrevive si el usuario se borra).
+  realizado_por String? @db.VarChar(30)
 
   articulo articulo @relation(fields: [id_articulo], references: [id], onUpdate: Restrict, map: "ajuste_ibfk_1")
 
@@ -47,6 +49,8 @@ model compra {
   nro_comprobante String   @db.VarChar(20)
   proveedor       Int
   importe_total   Float    @db.Float
+  // Usuario que cargo el movimiento (texto: sobrevive si el usuario se borra).
+  realizado_por String? @db.VarChar(30)
 
   proveedorRef proveedor @relation(fields: [proveedor], references: [id], onUpdate: Restrict, map: "compra_ibfk_1")
   lineas       lista[]
@@ -70,6 +74,8 @@ model entrega {
   fecha       DateTime @db.Date
   id_empleado Int
   cantidad    Int      @default(1)
+  // Usuario que cargo el movimiento (texto: sobrevive si el usuario se borra).
+  realizado_por String? @db.VarChar(30)
 
   articulo articulo @relation(fields: [id_articulo], references: [id], onUpdate: Restrict, map: "entrega_ibfk_1")
   empleado empleado @relation(fields: [id_empleado], references: [id], onUpdate: Restrict, map: "entrega_ibfk_2")
@@ -117,6 +123,8 @@ model mantenimiento {
   tarea         String   @db.VarChar(500)
   realizo       Int
   observaciones String   @db.VarChar(500)
+  // Usuario que cargo el movimiento (texto: sobrevive si el usuario se borra).
+  realizado_por String? @db.VarChar(30)
 
   // Restrict: borrar un empleado con mantenimientos registrados debe fallar
   // de forma explicita, no borrar el historial.

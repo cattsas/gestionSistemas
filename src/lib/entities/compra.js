@@ -35,8 +35,13 @@ const compra = {
   ],
   // importe_total es una columna real, pero la mantiene el servidor a partir
   // de las lineas de la compra. El cliente nunca la escribe.
-  computed: [{ name: "importe_total", label: "Importe total", type: "float" }],
-  list: ["id", "fecha", "nro_comprobante", "proveedor", "importe_total"],
+  computed: [
+    { name: "importe_total", label: "Importe total", type: "float" },
+    { name: "realizado_por", label: "Realizado por", type: "text" },
+  ],
+  // Lo completa el servidor con el usuario de la sesion al crear (ver crud.create).
+  registraUsuario: "realizado_por",
+  list: ["id", "fecha", "nro_comprobante", "proveedor", "importe_total", "realizado_por"],
   hooks: {
     // Una compra recien creada todavia no tiene lineas.
     beforeWrite: (data, { mode }) =>

@@ -22,6 +22,7 @@ const proveedor = {
     },
     {
       name: "telefono",
+      sinFlechas: true,
       label: "Teléfono",
       control: "number",
       required: true,

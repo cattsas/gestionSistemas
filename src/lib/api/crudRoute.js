@@ -6,6 +6,7 @@
  * destructurados, mensajes copiados de otra entidad) desaparecen por
  * construccion.
  */
+import { usuarioDe } from "@/lib/auth/session";
 import { requireEntity } from "@/lib/entities";
 import * as crud from "@/lib/services/crud";
 import { handleError, ok, parseId, readJson } from "./respond";
@@ -28,7 +29,9 @@ export function collection(name) {
     async POST(request) {
       try {
         const body = await readJson(request);
-        return ok(await crud.create(name, body), { status: 201 });
+        return ok(await crud.create(name, body, { usuario: await usuarioDe(request) }), {
+          status: 201,
+        });
       } catch (error) {
         return handleError(error, ctx);
       }

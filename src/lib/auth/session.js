@@ -44,6 +44,19 @@ export async function signSession({ sub, usuario }) {
     .sign(getSecret());
 }
 
+/**
+ * Nombre del usuario logueado a partir de un Request, o null si no hay sesion
+ * valida. Lee la cookie del encabezado (y no de next/headers) para que sirva
+ * tambien fuera de un request de Next, como en los tests.
+ */
+export async function usuarioDe(request) {
+  const cookie = request?.headers?.get("cookie") ?? "";
+  const par = cookie.split(";").map((c) => c.trim()).find((c) => c.startsWith(`${COOKIE}=`));
+  if (!par) return null;
+  const session = await verifySession(decodeURIComponent(par.slice(COOKIE.length + 1)));
+  return typeof session?.usuario === "string" ? session.usuario : null;
+}
+
 /** Devuelve el payload, o null si el token falta, vencio o fue alterado. */
 export async function verifySession(token) {
   if (!token) return null;

@@ -47,7 +47,10 @@ const mantenimiento = {
       zod: z.string().trim().max(500, "Máximo 500 caracteres"),
     },
   ],
-  list: ["id", "equipo", "fecha", "tarea", "realizo"],
+  computed: [{ name: "realizado_por", label: "Realizado por", type: "text" }],
+  // Lo completa el servidor con el usuario de la sesion al crear (ver crud.create).
+  registraUsuario: "realizado_por",
+  list: ["id", "equipo", "fecha", "tarea", "realizo", "realizado_por"],
 };
 
 export default mantenimiento;

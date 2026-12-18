@@ -71,9 +71,15 @@ export async function getOne(name, id) {
   return serialized;
 }
 
-export async function create(name, raw) {
+/**
+ * `usuario` es quien carga el movimiento (sale de la sesion, no del body). Las
+ * entidades con `registraUsuario` lo guardan en esa columna al crear; en la
+ * edicion no se toca, asi el historial no se puede reescribir.
+ */
+export async function create(name, raw, { usuario = null } = {}) {
   const entity = requireEntity(name);
-  const data = await prepare(entity, raw, "create");
+  let data = await prepare(entity, raw, "create");
+  if (entity.registraUsuario) data = { ...data, [entity.registraUsuario]: usuario };
 
   const row = await prisma.$transaction(async (tx) => {
     // Si la operacion puede dejar un articulo con stock negativo, se lo

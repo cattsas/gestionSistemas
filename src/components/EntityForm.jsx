@@ -100,6 +100,13 @@ export default function EntityForm({
   const soloLectura = mode === "view";
   const modoValidacion = esAlta ? "create" : "update";
 
+  // Campo "firmado" (cantidad de un ajuste): se carga como Suma/Resta mas una
+  // cantidad positiva, y recien al enviar se convierte a numero con signo.
+  const campoFirmado = entity.fields.find((f) => f.firmado);
+  const [operacion, setOperacion] = useState(
+    Number(initialData?.[campoFirmado?.name]) < 0 ? "resta" : "suma"
+  );
+
   const form = useForm({
     resolver: zodResolver(buildZodSchema(entity, modoValidacion)),
     // fixedValues tambien tiene que ir en el default de edicion: un campo
@@ -109,7 +116,14 @@ export default function EntityForm({
     // validacion falla en silencio, sin nada que la muestre.
     defaultValues: esAlta
       ? { ...emptyValues(entity), ...fixedValues }
-      : { ...formValues(entity, initialData, modoValidacion), ...fixedValues },
+      : {
+          ...formValues(entity, initialData, modoValidacion),
+          // La cantidad firmada se edita en positivo (la operacion va aparte).
+          ...(campoFirmado
+            ? { [campoFirmado.name]: String(Math.abs(Number(initialData?.[campoFirmado.name] ?? 0))) }
+            : {}),
+          ...fixedValues,
+        },
   });
 
   async function onSubmit(values) {
@@ -117,6 +131,14 @@ export default function EntityForm({
 
     const url = esAlta ? `/api/${entityName}` : `/api/${entityName}/${initialData.id}`;
     const payload = { ...values, ...fixedValues };
+    if (campoFirmado) {
+      const n = Math.abs(Number(values[campoFirmado.name]));
+      if (!(n > 0)) {
+        form.setError(campoFirmado.name, { type: "validate", message: "Debe ser mayor a 0" });
+        return;
+      }
+      payload[campoFirmado.name] = operacion === "resta" ? -n : n;
+    }
 
     try {
       const res = await fetch(url, {
@@ -249,22 +271,23 @@ export default function EntityForm({
         );
 
       case "number":
-        // Con `stepper` el campo lleva flechas propias (ver number-stepper).
-        if (f.stepper) {
+        if (f.sinFlechas) {
           return (
-            <NumberStepper
+            <Input
               {...field}
-              onValueChange={field.onChange}
+              type="number"
+              step="1"
               disabled={disabled}
+              className="[appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
             />
           );
         }
         return (
-          <Input
+          <NumberStepper
             {...field}
-            type="number"
-            step="1"
+            min={f.min}
             disabled={disabled}
+            onValueChange={field.onChange}
             onBlur={(e) => {
               field.onBlur();
               if (conAutocompletado) buscarYAutocompletar(f, e.target.value);
@@ -273,7 +296,16 @@ export default function EntityForm({
         );
 
       case "float":
-        return <Input {...field} type="number" step="0.01" disabled={disabled} />;
+        // Las flechas suman de a 1; el input sigue aceptando centavos.
+        return (
+          <NumberStepper
+            {...field}
+            min={f.min}
+            step="0.01"
+            disabled={disabled}
+            onValueChange={field.onChange}
+          />
+        );
 
       case "date":
         return <Input {...field} type="date" disabled={disabled} />;
@@ -342,6 +374,8 @@ export default function EntityForm({
               <Input
                 type="number"
                 step="1"
+                // Sin flechas: es un campo para tipear el codigo, no para sumar.
+                className="[appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
                 placeholder="Buscar por código"
                 disabled={disabled}
                 onBlur={(e) => buscarReferenciaPorCodigo(f, e.target.value)}
@@ -400,6 +434,20 @@ export default function EntityForm({
             name={f.name}
             render={({ field }) => (
               <FormItem>
+                {f.firmado && (
+                  <div className="space-y-2">
+                    <FormLabel>Operación</FormLabel>
+                    <Select value={operacion} onValueChange={setOperacion} disabled={soloLectura}>
+                      <SelectTrigger>
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="suma">Suma</SelectItem>
+                        <SelectItem value="resta">Resta</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                )}
                 <FormLabel>
                   {f.label}
                   {f.required && <span className="text-destructive"> *</span>}

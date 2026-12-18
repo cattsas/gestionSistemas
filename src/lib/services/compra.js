@@ -26,6 +26,7 @@ export async function getCompraDetalle(id) {
     nro_comprobante: compra.nro_comprobante,
     proveedor: compra.proveedorRef?.nombre ?? null,
     importe_total: compra.importe_total,
+    realizado_por: compra.realizado_por ?? null,
     lineas: compra.lineas.map((l) => ({
       id: l.id,
       // El id real de la FK, no solo su etiqueta: hace falta para poder

@@ -1,3 +1,4 @@
+import { COOKIE, signSession } from "@/lib/auth/session";
 /**
  * Payloads validos e invalidos por entidad, para la suite parametrizada.
  * `sembrarBase` deja creados con id 1: proveedor, empleado, articulo,
@@ -74,6 +75,19 @@ export function req(method, body) {
   return new Request("http://test.local/api", {
     method,
     headers: { "Content-Type": "application/json" },
+    body: body === undefined ? undefined : JSON.stringify(body),
+  });
+}
+
+/**
+ * Igual que req, pero con la cookie de sesion de `usuario` (lo que hace el
+ * navegador tras el login). Para probar lo que depende de quien carga.
+ */
+export async function reqComo(usuario, method, body) {
+  const token = await signSession({ sub: 1, usuario });
+  return new Request("http://test.local/api", {
+    method,
+    headers: { "Content-Type": "application/json", Cookie: `${COOKIE}=${token}` },
     body: body === undefined ? undefined : JSON.stringify(body),
   });
 }

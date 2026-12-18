@@ -31,6 +31,7 @@ const articulo = {
       name: "id",
       label: "Código",
       control: "number",
+      min: 1,
       required: false,
       createOnly: true,
       // Si el codigo ingresado ya existe, el formulario autocompleta estos
@@ -68,6 +69,7 @@ const articulo = {
       // es el stock de arranque; si el codigo ya existe, es lo que se suma
       // al stock que ya tenia (ver api/articulo/route.js).
       name: "stock_inicial",
+      min: 0,
       label: "Stock",
       control: "number",
       required: false,

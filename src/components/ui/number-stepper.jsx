@@ -7,17 +7,21 @@ import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 
 /**
- * Campo numerico entero con flechas propias (verde de fondo, azul de la
+ * Campo numerico con flechas propias (verde de fondo, azul de la
  * fuente). Las flechas nativas del navegador no admiten colores, asi que se
- * ocultan y se dibujan estas. `onValueChange` recibe el valor como string,
+ * ocultan y se dibujan estas. `min` es opcional (sin minimo, se puede bajar de 0); `paso` es lo que suman
+ * las flechas y `step` lo que acepta el input. `onValueChange` recibe el valor como string,
  * igual que un <input>, para usarlo con react-hook-form o con useState.
  */
 const NumberStepper = React.forwardRef(
-  ({ value, onValueChange, min = 1, disabled, className, ...props }, ref) => {
+  ({ value, onValueChange, min, step = "1", paso = 1, disabled, className, ...props }, ref) => {
     function cambiar(delta) {
-      const actual = Number.parseInt(value, 10);
-      const base = Number.isInteger(actual) ? actual : 0;
-      onValueChange(String(Math.max(min, base + delta)));
+      const actual = Number.parseFloat(value);
+      const base = Number.isFinite(actual) ? actual : 0;
+      // Redondeo a 2 decimales: 0.1 + 0.2 no debe dejar 0.30000000000000004.
+      let nuevo = Math.round((base + delta * paso) * 100) / 100;
+      if (min !== undefined) nuevo = Math.max(min, nuevo);
+      onValueChange(String(nuevo));
     }
 
     const flecha =
@@ -29,7 +33,7 @@ const NumberStepper = React.forwardRef(
           {...props}
           ref={ref}
           type="number"
-          step="1"
+          step={step}
           min={min}
           disabled={disabled}
           value={value ?? ""}
