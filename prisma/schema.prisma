@@ -30,13 +30,13 @@ model articulo {
 // Correccion manual del stock calculado (conteo fisico, rotura, faltante).
 // cantidad > 0 suma y cantidad < 0 resta; el motivo queda como constancia.
 model ajuste {
-  id          Int      @id @default(autoincrement())
-  fecha       DateTime @db.Date
-  id_articulo Int
-  cantidad    Int
-  motivo      String   @db.VarChar(100)
+  id            Int      @id @default(autoincrement())
+  fecha         DateTime @db.Date
+  id_articulo   Int
+  cantidad      Int
+  motivo        String   @db.VarChar(100)
   // Usuario que cargo el movimiento (texto: sobrevive si el usuario se borra).
-  realizado_por String? @db.VarChar(30)
+  realizado_por String?  @db.VarChar(30)
 
   articulo articulo @relation(fields: [id_articulo], references: [id], onUpdate: Restrict, map: "ajuste_ibfk_1")
 
@@ -50,7 +50,7 @@ model compra {
   proveedor       Int
   importe_total   Float    @db.Float
   // Usuario que cargo el movimiento (texto: sobrevive si el usuario se borra).
-  realizado_por String? @db.VarChar(30)
+  realizado_por   String?  @db.VarChar(30)
 
   proveedorRef proveedor @relation(fields: [proveedor], references: [id], onUpdate: Restrict, map: "compra_ibfk_1")
   lineas       lista[]
@@ -69,13 +69,13 @@ model empleado {
 }
 
 model entrega {
-  id          Int      @id @default(autoincrement())
-  id_articulo Int
-  fecha       DateTime @db.Date
-  id_empleado Int
-  cantidad    Int      @default(1)
+  id            Int      @id @default(autoincrement())
+  id_articulo   Int
+  fecha         DateTime @db.Date
+  id_empleado   Int
+  cantidad      Int      @default(1)
   // Usuario que cargo el movimiento (texto: sobrevive si el usuario se borra).
-  realizado_por String? @db.VarChar(30)
+  realizado_por String?  @db.VarChar(30)
 
   articulo articulo @relation(fields: [id_articulo], references: [id], onUpdate: Restrict, map: "entrega_ibfk_1")
   empleado empleado @relation(fields: [id_empleado], references: [id], onUpdate: Restrict, map: "entrega_ibfk_2")
@@ -124,7 +124,7 @@ model mantenimiento {
   realizo       Int
   observaciones String   @db.VarChar(500)
   // Usuario que cargo el movimiento (texto: sobrevive si el usuario se borra).
-  realizado_por String? @db.VarChar(30)
+  realizado_por String?  @db.VarChar(30)
 
   // Restrict: borrar un empleado con mantenimientos registrados debe fallar
   // de forma explicita, no borrar el historial.
@@ -137,10 +137,13 @@ model mantenimiento {
 }
 
 model proveedor {
-  id        Int    @id @default(autoincrement())
-  nombre    String @unique(map: "nombre") @db.VarChar(30)
-  domicilio String @db.VarChar(30)
-  telefono  Int
+  id         Int     @id @default(autoincrement())
+  nombre     String  @unique(map: "nombre") @db.VarChar(30)
+  domicilio  String  @db.VarChar(30)
+  telefono   Int
+  // Datos bancarios, opcionales.
+  Cuenta_BIT Int?
+  CBU        String? @db.VarChar(22)
 
   articulos articulo[]
   compras   compra[]

@@ -26,3 +26,16 @@ export const ipv4 = (requerida) => {
           message: "IP inválida (ej: 192.168.1.10)",
         });
 };
+
+// Entero opcional: vacio, null o ausente llegan como null (z.coerce.number
+// convertiria el "" en 0).
+export const opcionalEntero = (max = 2147483647) =>
+  z.preprocess(
+    (v) => (v === "" || v === undefined || v === null ? null : v),
+    z.coerce
+      .number({ invalid_type_error: "Debe ser un número" })
+      .int("Debe ser un entero")
+      .min(0, "No puede ser negativo")
+      .max(max, "Número demasiado grande")
+      .nullable()
+  );

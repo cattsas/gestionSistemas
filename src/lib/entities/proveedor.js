@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { opcionalEntero, opcionalTexto } from "./zodUtils";
 
 const proveedor = {
   name: "proveedor",
@@ -28,8 +29,23 @@ const proveedor = {
       required: true,
       zod: z.coerce.number({ invalid_type_error: "Debe ser un número" }).int().nonnegative(),
     },
+    {
+      name: "Cuenta_BIT",
+      min: 0,
+      label: "Cuenta BIT",
+      control: "number",
+      required: false,
+      zod: opcionalEntero(),
+    },
+    {
+      name: "CBU",
+      label: "CBU",
+      control: "text",
+      required: false,
+      zod: opcionalTexto(22),
+    },
   ],
-  list: ["id", "nombre", "domicilio", "telefono"],
+  list: ["id", "nombre", "domicilio", "telefono", "Cuenta_BIT", "CBU"],
 };
 
 export default proveedor;
