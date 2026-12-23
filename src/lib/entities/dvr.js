@@ -54,8 +54,8 @@ const dvr = {
       zod: opcionalTexto(1),
     },
   ],
-  // La contraseña no se lista: se ve en el detalle.
-  list: ["id", "descripcion", "ip", "user", "red24", "patron"],
+  // La contraseña y el patrón no se listan: se ven en el detalle.
+  list: ["id", "descripcion", "ip", "user", "red24"],
 };
 
 export default dvr;
