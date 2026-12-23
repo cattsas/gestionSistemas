@@ -3,7 +3,7 @@ import { z } from "zod";
 const licencias = {
   name: "licencias",
   model: "licencias",
-  label: { one: "Licencia", many: "Licencias" },
+  label: { one: "Licencia/Cert", many: "Licencias/Cert" },
   displayField: (row) => `#${row.id} · ${row.producto}`,
   fields: [
     {
