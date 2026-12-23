@@ -45,7 +45,7 @@ export default function CompraDetalle({
           <p>
             Proveedor: {compra.proveedor} · Total {moneda.format(compra.importe_total)}
           </p>
-          <p>Realizado por: {compra.realizado_por ?? "—"}</p>
+          <p>Cargado por: {compra.realizado_por ?? "—"}</p>
         </div>
       )}
 

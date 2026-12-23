@@ -42,7 +42,7 @@ const entrega = {
         .positive("Debe ser mayor a 0"),
     },
   ],
-  computed: [{ name: "realizado_por", label: "Realizado por", type: "text" }],
+  computed: [{ name: "realizado_por", label: "Cargado por", type: "text" }],
   // Lo completa el servidor con el usuario de la sesion al crear (ver crud.create).
   registraUsuario: "realizado_por",
   list: ["id", "fecha", "id_articulo", "id_empleado", "cantidad", "realizado_por"],

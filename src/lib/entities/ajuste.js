@@ -45,7 +45,7 @@ const ajuste = {
       zod: z.string().trim().min(3, "Mínimo 3 caracteres").max(100, "Máximo 100 caracteres"),
     },
   ],
-  computed: [{ name: "realizado_por", label: "Realizado por", type: "text" }],
+  computed: [{ name: "realizado_por", label: "Cargado por", type: "text" }],
   // Lo completa el servidor con el usuario de la sesion al crear (ver crud.create).
   registraUsuario: "realizado_por",
   list: ["id", "fecha", "id_articulo", "cantidad", "motivo", "realizado_por"],

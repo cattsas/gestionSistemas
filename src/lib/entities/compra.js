@@ -37,7 +37,7 @@ const compra = {
   // de las lineas de la compra. El cliente nunca la escribe.
   computed: [
     { name: "importe_total", label: "Importe total", type: "float" },
-    { name: "realizado_por", label: "Realizado por", type: "text" },
+    { name: "realizado_por", label: "Cargado por", type: "text" },
   ],
   // Lo completa el servidor con el usuario de la sesion al crear (ver crud.create).
   registraUsuario: "realizado_por",
