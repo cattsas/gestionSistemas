@@ -149,6 +149,23 @@ export function columnsFor(entity) {
     .filter(Boolean);
 }
 
+/**
+ * Valores iniciales de un alta tomados de la URL (ej. /entrega/nuevo?id_articulo=3,
+ * que es lo que abre "Entregar" desde un articulo). Solo se aceptan los campos
+ * de referencia del descriptor y con forma de id: es una URL, la puede armar
+ * cualquiera. Es solo lo que arranca cargado el formulario; al enviar, el
+ * servidor valida igual que siempre.
+ */
+export function valoresDesdeQuery(entity, query = {}) {
+  const out = {};
+  for (const f of formFields(entity, "create")) {
+    if (f.control !== "reference") continue;
+    const crudo = Array.isArray(query[f.name]) ? query[f.name][0] : query[f.name];
+    if (typeof crudo === "string" && /^[1-9]\d{0,9}$/.test(crudo)) out[f.name] = crudo;
+  }
+  return out;
+}
+
 /** Valores iniciales del formulario para un alta. */
 export function emptyValues(entity) {
   const out = {};

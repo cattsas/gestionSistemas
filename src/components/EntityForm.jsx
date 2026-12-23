@@ -58,6 +58,9 @@ export default function EntityForm({
   // Campos que no se muestran ni se editan, pero viajan fijos en el submit
   // (ej. la "compra" al cargar una linea desde el detalle de esa compra).
   fixedValues = {},
+  // Valores con los que arranca el formulario de un alta (editables, a
+  // diferencia de fixedValues). Ver valoresDesdeQuery.
+  initialValues = {},
   // Si se definen, reemplazan el destino por defecto tras un alta o una
   // edicion exitosa (`/dashboard/${entityName}`). Strings, no funciones:
   // EntityForm es Client Component y quien lo usa suele ser un Server
@@ -115,7 +118,7 @@ export default function EntityForm({
     // ausente (el centinela de "sin asignar"), y si es requerido la
     // validacion falla en silencio, sin nada que la muestre.
     defaultValues: esAlta
-      ? { ...emptyValues(entity), ...fixedValues }
+      ? { ...emptyValues(entity), ...initialValues, ...fixedValues }
       : {
           ...formValues(entity, initialData, modoValidacion),
           // La cantidad firmada se edita en positivo (la operacion va aparte).

@@ -10,6 +10,7 @@ import {
   CaretSortIcon,
   EyeOpenIcon,
   Pencil1Icon,
+  PaperPlaneIcon,
   TrashIcon,
 } from "@radix-ui/react-icons";
 import {
@@ -136,6 +137,17 @@ export function DataTable({
                     <Pencil1Icon /> Editar
                   </Link>
                 </DropdownMenuItem>
+                {/* Abre el alta de una entrega con este articulo ya elegido. */}
+                {end === "articulo" && (
+                  <DropdownMenuItem asChild>
+                    <Link
+                      href={`/dashboard/entrega/nuevo?id_articulo=${row.original.id}`}
+                      className="flex items-center gap-2"
+                    >
+                      <PaperPlaneIcon /> Entregar
+                    </Link>
+                  </DropdownMenuItem>
+                )}
                 <DropdownMenuSeparator />
               </>
             )}

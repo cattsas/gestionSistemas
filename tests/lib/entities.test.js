@@ -1,7 +1,13 @@
 import { articulo_categoria, equipo_tipo } from "@prisma/client";
 import { describe, expect, it } from "vitest";
 import { getEntity, listEntities } from "@/lib/entities";
-import { buildInclude, columnsFor, normalizeInput, pickWritable } from "@/lib/entities/helpers";
+import {
+  buildInclude,
+  columnsFor,
+  normalizeInput,
+  pickWritable,
+  valoresDesdeQuery,
+} from "@/lib/entities/helpers";
 
 describe("registro de entidades", () => {
   it("los enums del descriptor coinciden con los del schema de Prisma", () => {
@@ -133,5 +139,34 @@ describe("buildInclude", () => {
       empleadoRef: true,
     });
     expect(buildInclude(getEntity("empleado"))).toBeUndefined();
+  });
+});
+
+describe("valoresDesdeQuery", () => {
+  const entrega = getEntity("entrega");
+
+  it("toma el articulo de la URL", () => {
+    expect(valoresDesdeQuery(entrega, { id_articulo: "3" })).toEqual({ id_articulo: "3" });
+  });
+
+  it("si el parametro viene repetido, usa el primero", () => {
+    expect(valoresDesdeQuery(entrega, { id_articulo: ["4", "9"] })).toEqual({ id_articulo: "4" });
+  });
+
+  it.each(["0", "-1", "abc", "1.5", "1 OR 1=1", "", "12345678901"])(
+    "descarta un id invalido (%j)",
+    (valor) => {
+      expect(valoresDesdeQuery(entrega, { id_articulo: valor })).toEqual({});
+    }
+  );
+
+  it("ignora los campos que no son de referencia y los desconocidos", () => {
+    expect(
+      valoresDesdeQuery(entrega, { cantidad: "99", fecha: "2026-01-01", realizado_por: "x", otro: "1" })
+    ).toEqual({});
+  });
+
+  it("sin query no devuelve nada", () => {
+    expect(valoresDesdeQuery(entrega)).toEqual({});
   });
 });
