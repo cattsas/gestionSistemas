@@ -163,10 +163,11 @@ model dvr {
 }
 
 model licencias {
-  id       Int      @id @default(autoincrement())
-  producto String   @db.VarChar(30)
-  clave    String   @db.VarChar(30)
-  vto      DateTime @db.Date
+  id       Int            @id @default(autoincrement())
+  tipo     licencias_tipo
+  producto String         @db.VarChar(30)
+  clave    String         @db.VarChar(30)
+  vto      DateTime       @db.Date
 }
 
 model usuario {
@@ -190,4 +191,9 @@ enum articulo_categoria {
   memorias
   discos
   otros
+}
+
+enum licencias_tipo {
+  licencia
+  certificado
 }

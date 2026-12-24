@@ -1,11 +1,21 @@
 import { z } from "zod";
 
+export const TIPOS_LICENCIA = ["licencia", "certificado"];
+
 const licencias = {
   name: "licencias",
   model: "licencias",
   label: { one: "Licencia/Cert", many: "Licencias/Cert" },
   displayField: (row) => `#${row.id} · ${row.producto}`,
   fields: [
+    {
+      name: "tipo",
+      label: "Tipo",
+      control: "enum",
+      required: true,
+      options: TIPOS_LICENCIA,
+      zod: z.enum(TIPOS_LICENCIA, { message: "Seleccione un tipo" }),
+    },
     {
       name: "producto",
       label: "Producto",
@@ -29,7 +39,7 @@ const licencias = {
     },
   ],
   // La clave no se lista: se ve en el detalle.
-  list: ["id", "producto", "vto"],
+  list: ["id", "tipo", "producto", "vto"],
 };
 
 export default licencias;

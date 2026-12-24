@@ -48,7 +48,7 @@ describe("getLicenciasPorVencer", () => {
 
   const crear = (producto, dias) =>
     prisma.licencias.create({
-      data: { producto, clave: "X", vto: new Date(`${enDias(dias)}T00:00:00Z`) },
+      data: { tipo: "licencia", producto, clave: "X", vto: new Date(`${enDias(dias)}T00:00:00Z`) },
     });
 
   it("el umbral es de 7 dias", () => {

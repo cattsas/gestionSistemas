@@ -43,8 +43,8 @@ export const CASOS = {
     invalido: { ip: "999.1.1.1", pass: "", red24: "tal vez", patron: "ab" },
   },
   licencias: {
-    valido: { producto: "Office 2021", clave: "AAAAA-BBBBB-CCCCC", vto: "2027-12-31" },
-    invalido: { producto: "", clave: "", vto: "no es fecha" },
+    valido: { tipo: "licencia", producto: "Office 2021", clave: "AAAAA-BBBBB-CCCCC", vto: "2027-12-31" },
+    invalido: { tipo: "otro", producto: "", clave: "", vto: "no es fecha" },
   },
   ajuste: {
     valido: { fecha: "2026-06-01", id_articulo: 1, cantidad: 5, motivo: "Conteo fisico" },
