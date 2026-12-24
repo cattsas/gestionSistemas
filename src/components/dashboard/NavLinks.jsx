@@ -5,10 +5,10 @@ import { usePathname } from "next/navigation";
 import {
   ActivityLogIcon,
   BackpackIcon,
-  DashboardIcon,
   DesktopIcon,
   GearIcon,
   HandIcon,
+  HomeIcon,
   IdCardIcon,
   ListBulletIcon,
   MixerHorizontalIcon,
@@ -45,7 +45,7 @@ export default function NavLinks() {
   // Los enlaces salen del registro: agregar una entidad la pone en el menu
   // sin tocar este archivo.
   const links = [
-    { name: "Dashboard", href: "/dashboard", Icon: DashboardIcon },
+    { name: "Inicio", href: "/dashboard", Icon: HomeIcon },
     ...listEntities()
       .filter((e) => !e.hideFromMenu)
       .map((e) => ({

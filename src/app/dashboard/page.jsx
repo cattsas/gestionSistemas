@@ -18,7 +18,7 @@ export default async function Dashboard() {
 
   return (
     <article className="w-full pb-12">
-      <PageTitle title="Dashboard" />
+      <PageTitle title="Inicio" />
 
       <div className="mx-auto flex max-w-5xl flex-col gap-4 px-6">
         {/* El dashboard solo muestra lo que pide una accion: stock bajo y licencias por vencer. */}
