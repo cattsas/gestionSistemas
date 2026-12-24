@@ -3,6 +3,9 @@ import PageTitle from "@/components/dashboard/PageTitle";
 import EntityForm from "@/components/EntityForm";
 import AjustarStockButton from "@/components/dashboard/AjustarStockButton";
 import CompraDetalle from "@/components/dashboard/CompraDetalle";
+import Link from "next/link";
+import { Button } from "@/components/ui/button";
+import prisma from "@/lib/prisma";
 import { getEntity } from "@/lib/entities";
 import { getOne, listOptions, optionsForForm } from "@/lib/services/crud";
 import { getCompraDetalle } from "@/lib/services/compra";
@@ -82,6 +85,12 @@ export default async function DetalleEntidad({ params, searchParams }) {
 
   const options = await optionsForForm(entity);
 
+  // "Ver ajustes" solo aparece si el articulo tiene alguno cargado.
+  const hayAjustes =
+    entity === "articulo" && modo === "view"
+      ? (await prisma.ajuste.count({ where: { id_articulo: parsedId } })) > 0
+      : false;
+
   return (
     <section>
       <PageTitle title={`${descriptor.label.one} #${parsedId}`} />
@@ -91,6 +100,13 @@ export default async function DetalleEntidad({ params, searchParams }) {
         options={options}
         mode={modo}
         cancelHref={cancelHref}
+        accionesLectura={
+          hayAjustes ? (
+            <Button asChild variant="outline" className="text-accent-foreground">
+              <Link href={`/dashboard/ajuste?articulo=${parsedId}`}>Ver ajustes</Link>
+            </Button>
+          ) : null
+        }
         accionDerecha={
           entity === "articulo" && modo === "update" ? (
             <AjustarStockButton articuloId={parsedId} descripcion={displayName(descriptor, registro)} />

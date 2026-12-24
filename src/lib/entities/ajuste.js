@@ -4,6 +4,8 @@ const ajuste = {
   name: "ajuste",
   model: "ajuste",
   label: { one: "Ajuste de stock", many: "Ajustes de stock" },
+  // Se llega desde Articulos ("Ajustar stock" / "Ver ajustes"), no desde el menu.
+  hideFromMenu: true,
   displayField: (row) => `Ajuste #${row.id}`,
   fields: [
     {

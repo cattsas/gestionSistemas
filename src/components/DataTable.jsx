@@ -9,6 +9,7 @@ import {
   ArrowUpIcon,
   CaretSortIcon,
   EyeOpenIcon,
+  MixerHorizontalIcon,
   Pencil1Icon,
   PaperPlaneIcon,
   TrashIcon,
@@ -38,6 +39,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
+import { AjustarStockDialog } from "@/components/dashboard/AjustarStockButton";
 import { Input } from "@/components/ui/input";
 import {
   Select,
@@ -83,9 +85,12 @@ export function DataTable({
   end,
   emptyMessage = "No hay registros",
   currentUserId = null,
+  agregarHref,
 }) {
   const router = useRouter();
   const [aBorrar, setABorrar] = useState(null);
+  // Fila del articulo cuyo stock se esta ajustando (dialogo "Ajustar stock").
+  const [aAjustar, setAAjustar] = useState(null);
   const [borrando, setBorrando] = useState(false);
   const [errorBorrado, setErrorBorrado] = useState(null);
   // Borrar un usuario reautentica a quien esta logueado: antes de mostrar la
@@ -146,6 +151,15 @@ export function DataTable({
                     >
                       <PaperPlaneIcon /> Entregar
                     </Link>
+                  </DropdownMenuItem>
+                )}
+                {/* Abre el dialogo de ajuste de stock de este articulo. */}
+                {end === "articulo" && (
+                  <DropdownMenuItem
+                    className="flex items-center gap-2"
+                    onSelect={() => setAAjustar(row.original)}
+                  >
+                    <MixerHorizontalIcon /> Ajustar stock
                   </DropdownMenuItem>
                 )}
                 <DropdownMenuSeparator />
@@ -348,7 +362,7 @@ export function DataTable({
       </div>
 
       <section className="flex items-center justify-between py-4">
-        <Link href={`/dashboard/${end}/nuevo`}>
+        <Link href={agregarHref ?? `/dashboard/${end}/nuevo`}>
           <Button type="button" variant="outline" size="sm">
             Agregar
           </Button>
@@ -376,6 +390,15 @@ export function DataTable({
           </Button>
         </div>
       </section>
+
+      {end === "articulo" && (
+        <AjustarStockDialog
+          articuloId={aAjustar?.id}
+          descripcion={aAjustar?.descripcion ?? ""}
+          abierto={aAjustar !== null}
+          onAbiertoChange={(v) => !v && setAAjustar(null)}
+        />
+      )}
 
       {/* Paso 1 (solo usuario): confirmar identidad antes de mostrar el
           borrado en si. /api/reauth no borra nada, solo valida la contrasena

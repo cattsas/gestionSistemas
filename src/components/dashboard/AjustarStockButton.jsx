@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 
 import { Button } from "@/components/ui/button";
@@ -28,9 +28,9 @@ import {
  * motivo, y crea un registro de la entidad `ajuste` (el stock se calcula, no es
  * una columna). La resta que dejaria el stock negativo la rechaza el servidor.
  */
-export default function AjustarStockButton({ articuloId, descripcion }) {
+export function AjustarStockDialog({ articuloId, descripcion, abierto, onAbiertoChange }) {
   const router = useRouter();
-  const [abierto, setAbierto] = useState(false);
+  const setAbierto = onAbiertoChange;
   const [guardando, setGuardando] = useState(false);
   const [tipo, setTipo] = useState("suma");
   const [cantidad, setCantidad] = useState("");
@@ -38,14 +38,15 @@ export default function AjustarStockButton({ articuloId, descripcion }) {
   const [errores, setErrores] = useState({});
   const [error, setError] = useState(null);
 
-  function abrir() {
+  // Cada vez que se abre arranca limpio.
+  useEffect(() => {
+    if (!abierto) return;
     setTipo("suma");
     setCantidad("");
     setMotivo("");
     setErrores({});
     setError(null);
-    setAbierto(true);
-  }
+  }, [abierto]);
 
   async function guardar(e) {
     e.preventDefault();
@@ -102,10 +103,6 @@ export default function AjustarStockButton({ articuloId, descripcion }) {
 
   return (
     <>
-      <Button type="button" variant="outline" className="text-accent-foreground" onClick={abrir}>
-        Ajustar stock
-      </Button>
-
       <Dialog open={abierto} onOpenChange={(v) => !guardando && setAbierto(v)}>
         <DialogContent className="bg-green-800 text-slate-800">
           <form onSubmit={guardar} className="space-y-4">
@@ -175,6 +172,29 @@ export default function AjustarStockButton({ articuloId, descripcion }) {
           </form>
         </DialogContent>
       </Dialog>
+    </>
+  );
+}
+
+/** Boton "Ajustar stock" para la edicion del articulo. */
+export default function AjustarStockButton({ articuloId, descripcion }) {
+  const [abierto, setAbierto] = useState(false);
+  return (
+    <>
+      <Button
+        type="button"
+        variant="outline"
+        className="text-accent-foreground"
+        onClick={() => setAbierto(true)}
+      >
+        Ajustar stock
+      </Button>
+      <AjustarStockDialog
+        articuloId={articuloId}
+        descripcion={descripcion}
+        abierto={abierto}
+        onAbiertoChange={setAbierto}
+      />
     </>
   );
 }

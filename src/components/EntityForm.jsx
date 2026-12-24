@@ -72,6 +72,7 @@ export default function EntityForm({
   cancelHref,
   // Elemento extra alineado a la derecha de la fila de botones (ej. "Ajustar stock").
   accionDerecha = null,
+  accionesLectura = null,
   // Los calculados se muestran por defecto (solo lectura) en modo edicion.
   // Se puede apagar cuando ya se muestran en otro lado del layout, como el
   // importe_total de compra junto a su tabla de lineas.
@@ -526,6 +527,7 @@ export default function EntityForm({
               Editar
             </Button>
           )}
+          {soloLectura && accionesLectura}
           {accionDerecha && <div className="ml-auto">{accionDerecha}</div>}
         </div>
       </form>
