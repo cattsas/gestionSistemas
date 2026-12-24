@@ -73,6 +73,10 @@ export default function EntityForm({
   // Elemento extra alineado a la derecha de la fila de botones (ej. "Ajustar stock").
   accionDerecha = null,
   accionesLectura = null,
+  // { nombreDeCampo: nodo } - un boton a la derecha de la etiqueta de ese campo
+  // (ej. "Nuevo" junto al articulo de una linea de compra). Tiene que ser
+  // type="button" y abrir cualquier dialogo FUERA de este formulario.
+  accionesCampo = {},
   // Los calculados se muestran por defecto (solo lectura) en modo edicion.
   // Se puede apagar cuando ya se muestran en otro lado del layout, como el
   // importe_total de compra junto a su tabla de lineas.
@@ -452,10 +456,20 @@ export default function EntityForm({
                     </Select>
                   </div>
                 )}
-                <FormLabel>
-                  {f.label}
-                  {f.required && <span className="text-destructive"> *</span>}
-                </FormLabel>
+                {accionesCampo[f.name] ? (
+                  <div className="flex items-center justify-between gap-2">
+                    <FormLabel>
+                      {f.label}
+                      {f.required && <span className="text-destructive"> *</span>}
+                    </FormLabel>
+                    {accionesCampo[f.name]}
+                  </div>
+                ) : (
+                  <FormLabel>
+                    {f.label}
+                    {f.required && <span className="text-destructive"> *</span>}
+                  </FormLabel>
+                )}
                 {f.control === "enum" || f.control === "reference" || f.control === "boolean" ? (
                   renderControl(f, field)
                 ) : (

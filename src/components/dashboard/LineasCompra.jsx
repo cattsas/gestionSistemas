@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { MoreHorizontal } from "lucide-react";
 import { Pencil1Icon, TrashIcon } from "@radix-ui/react-icons";
 import EntityForm from "@/components/EntityForm";
+import NuevoArticuloDialog from "@/components/dashboard/NuevoArticuloDialog";
 import { Button } from "@/components/ui/button";
 import {
   Table,
@@ -40,8 +41,25 @@ const moneda = new Intl.NumberFormat("es-AR", { style: "currency", currency: "AR
  * de la que se haya elegido con "Editar". Solo se usa en modo editable: al
  * solo ver una compra ya cargada no tiene sentido tocarle las lineas.
  */
-export default function LineasCompra({ compra, articuloOptions }) {
+export default function LineasCompra({ compra, articuloOptions, proveedorOptions, proveedorId }) {
   const router = useRouter();
+  // Articulos dados de alta desde aca ("Nuevo"): entran al desplegable al
+  // instante, sin esperar a que el servidor vuelva a mandar las opciones.
+  const [nuevos, setNuevos] = useState([]);
+  const [creandoArticulo, setCreandoArticulo] = useState(false);
+  const [ultimoCreado, setUltimoCreado] = useState(null);
+  const opciones = [
+    ...articuloOptions,
+    ...nuevos.filter((n) => !articuloOptions.some((o) => o.value === n.value)),
+  ];
+
+  function articuloCreado(opcion) {
+    setNuevos((prev) => [...prev, opcion]);
+    setEditando(null);
+    // Remonta el formulario de la linea con el articulo nuevo ya elegido.
+    setUltimoCreado(opcion.value);
+    router.refresh();
+  }
   const [editando, setEditando] = useState(null);
   const [aBorrar, setABorrar] = useState(null);
   const [borrando, setBorrando] = useState(false);
@@ -150,21 +168,49 @@ export default function LineasCompra({ compra, articuloOptions }) {
           {editando ? `Editar línea #${editando.id}` : "Agregar línea"}
         </h2>
         <EntityForm
-          key={editando?.id ?? "nueva"}
+          key={editando?.id ?? `nueva-${ultimoCreado ?? ""}`}
           entityName="lista"
           mode={editando ? "update" : "create"}
           initialData={editando ?? undefined}
-          options={{ articulo: articuloOptions }}
+          initialValues={ultimoCreado ? { articulo: String(ultimoCreado) } : undefined}
+          options={{ articulo: opciones }}
+          accionesCampo={{
+            articulo: (
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                className="text-accent-foreground"
+                onClick={() => setCreandoArticulo(true)}
+              >
+                Nuevo
+              </Button>
+            ),
+          }}
           fixedValues={{ compra: compra.id }}
           showComputed={false}
           afterCreateRedirect={volverHref}
           afterUpdateRedirect={volverHref}
           cancelHref={volverHref}
           submitLabel={editando ? "Guardar cambios" : "Agregar línea"}
-          onSuccess={() => setEditando(null)}
-          onCancel={() => setEditando(null)}
+          onSuccess={() => {
+            setEditando(null);
+            setUltimoCreado(null);
+          }}
+          onCancel={() => {
+            setEditando(null);
+            setUltimoCreado(null);
+          }}
         />
       </div>
+
+      <NuevoArticuloDialog
+        abierto={creandoArticulo}
+        onAbiertoChange={setCreandoArticulo}
+        proveedorOptions={proveedorOptions}
+        proveedorId={proveedorId}
+        onCreado={articuloCreado}
+      />
 
       <Dialog
         open={aBorrar !== null}

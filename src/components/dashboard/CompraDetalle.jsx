@@ -50,7 +50,12 @@ export default function CompraDetalle({
       )}
 
       {editable ? (
-        <LineasCompra compra={compra} articuloOptions={articuloOptions} />
+        <LineasCompra
+          compra={compra}
+          articuloOptions={articuloOptions}
+          proveedorOptions={headerOptions?.proveedor}
+          proveedorId={registro?.proveedor}
+        />
       ) : (
         <Table>
           <TableHeader>
