@@ -155,7 +155,7 @@ model proveedor {
 model dvr {
   id          Int     @id @default(autoincrement())
   descripcion String  @db.VarChar(30)
-  ip          String  @db.VarChar(15)
+  ip          String  @db.VarChar(20)
   user        String  @db.VarChar(20)
   pass        String  @db.VarChar(30)
   red24       Boolean

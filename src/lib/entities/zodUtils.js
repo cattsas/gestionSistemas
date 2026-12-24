@@ -39,3 +39,23 @@ export const opcionalEntero = (max = 2147483647) =>
       .max(max, "Número demasiado grande")
       .nullable()
   );
+
+// IPv4 con puerto opcional ("192.168.1.10" o "192.168.1.10:8080"), como se
+// cargan las IP de los DVR. Entra en VARCHAR(20): 15 de la IP + ":" + 4 digitos
+// del puerto; los puertos de 5 digitos solo caben con IP corta.
+export const ipv4ConPuerto = (max = 20) =>
+  z
+    .string()
+    .trim()
+    .min(1, "Ingrese una IP")
+    .max(max, `Máximo ${max} caracteres`)
+    .refine(
+      (v) => {
+        const [ip, puerto, ...resto] = v.split(":");
+        if (resto.length > 0) return false;
+        if (!z.string().ip({ version: "v4" }).safeParse(ip).success) return false;
+        if (puerto === undefined) return true;
+        return /^\d{1,5}$/.test(puerto) && Number(puerto) >= 1 && Number(puerto) <= 65535;
+      },
+      { message: "IP inválida (ej: 192.168.1.10 o 192.168.1.10:8080)" }
+    );

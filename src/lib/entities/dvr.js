@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { ipv4, opcionalTexto } from "./zodUtils";
+import { ipv4ConPuerto, opcionalTexto } from "./zodUtils";
 
 const dvr = {
   name: "dvr",
@@ -19,7 +19,7 @@ const dvr = {
       label: "IP",
       control: "text",
       required: true,
-      zod: ipv4(true),
+      zod: ipv4ConPuerto(20),
     },
     {
       name: "user",
